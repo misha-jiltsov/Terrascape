@@ -3,7 +3,7 @@ import { h, icon, iconButton, segmented, menu, item, heading } from './dom.js';
 import { OVERLAYS } from '../state/settings.js';
 import { LOOKS } from '../render/realistic.js';
 import { WORKSPACES } from './workspace.js';
-import { creditsOf } from './panels/sources.js';
+import { creditsOf } from '../data/credits.js';
 import { EXTRA, namesOfViews } from './viewports.js';
 import { decimal, dmsPair, distance } from '../earth/geo.js';
 import { size, trouble } from './panels/build.js';

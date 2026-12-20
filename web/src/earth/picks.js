@@ -6,11 +6,11 @@ import { isPlain, nameAt } from './naming.js';
 
 const button = (text, onclick, props) => h('button', { type: 'button', class: 'small', onclick, ...props }, text);
 // again: the sheet that builds places again; it also holds the set of chosen places. box: the page element over the globe. rect(): the window the globe is drawn in
-export function createPicks({ earth, builds, again, place, box, rect }) {
+export function createPicks({ earth, builds, again, place, box, rect, exporting }) {
   const { picked } = again, card = h('div', { class: 'placecard', role: 'group', 'aria-label': 'Chosen place', hidden: true }), listeners = new Set(); box.append(card); let hover = '', sure = '', naming = '', key = '';
   const own = r => r.id !== 'alamo' && builds.possible, list = () => earth.regions.filter(r => picked.has(r.id)), changed = () => { sure = ''; again.changed(); for (const f of listeners) f(); draw(); };
   const P = {
-    onChange: f => listeners.add(f), get hover() { return hover; }, has: id => picked.has(id), get size() { return picked.size; },
+    exporting, onChange: f => listeners.add(f), get hover() { return hover; }, has: id => picked.has(id), get size() { return picked.size; },
     // more: adds it to the others, or takes it out again. go: turn the globe when it cannot be seen
     pick(r, { more = false, go = false } = {}) { const had = picked.has(r.id); if (more) had ? picked.delete(r.id) : picked.add(r.id); else { picked.clear(); picked.add(r.id); } changed(); if (go && (!more || !had)) frame(); },
     clear() { if (!picked.size) return false; picked.clear(); changed(); return true; },
@@ -30,9 +30,9 @@ export function createPicks({ earth, builds, again, place, box, rect }) {
   };
   function draw() {
     const l = list(), mine = l.filter(own), k = JSON.stringify([l.map(r => [r.id, r.name, r.made]), sure, naming]); if (k === key) return; key = k; if (!l.length) { card.replaceChildren(); return; } const r = l[0];
-    if (l.length > 1) { card.replaceChildren(h('b', {}, `${l.length} places chosen`), h('small', {}, l.slice(0, 6).map(q => q.name).join(', ')), h('div', { class: 'buttons' }, mine.length ? button('Regenerate…', () => again.show(mine), { title: 'Build the chosen places again' }) : null, button('Choose none', () => P.clear()))); return; }
+    if (l.length > 1) { card.replaceChildren(h('b', {}, `${l.length} places chosen`), h('small', {}, l.slice(0, 6).map(q => q.name).join(', ')), h('div', { class: 'buttons' }, mine.length ? button('Regenerate…', () => again.show(mine), { title: 'Build the chosen places again' }) : null, mine.length ? button('Export…', () => exporting.show(mine), { title: 'Save them in one small file' }) : null, button('Choose none', () => P.clear()))); return; }
     card.replaceChildren(naming === r.id ? P.field(r) : h('b', {}, r.name), h('small', {}, r.where || (r.id === 'alamo' ? 'Came with the app' : 'Built by you')), h('small', {}, `${(r.half * 2).toLocaleString('en')} × ${(r.half * 2).toLocaleString('en')} m`), r.id === 'alamo' ? null : h('small', {}, `Built ${new Date(r.made).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}, version ${r.pipeline} of ${r.latest}`), r.pipeline < r.latest ? h('small', { class: 'stale', title: r.news.join('. ') }, 'Needs rebuilding for the latest fixes') : null,
-      h('div', { class: 'buttons' }, button('Enter', () => earth.visit(r), { class: 'small main', title: 'Fly down and look at it in 3D' }), ...(own(r) ? [button('Regenerate…', () => again.show([r]), { title: 'Build it again' }), button('Rename', () => P.startRename(r.id)), button(sure === r.id ? 'Delete?' : 'Delete', () => { if (sure === r.id) { sure = ''; picked.clear(); builds.remove(r); changed(); } else { sure = r.id; draw(); } }, { disabled: r.id === place.id, title: r.id === place.id ? 'This place is open. Open another one first.' : 'Move it to the Recycle Bin' })] : [])));
+      h('div', { class: 'buttons' }, button('Enter', () => earth.visit(r), { class: 'small main', title: 'Fly down and look at it in 3D' }), ...(own(r) ? [button('Export…', () => exporting.show([r]), { title: 'Save it, or parts of it, in one small file' }), button('Regenerate…', () => again.show([r]), { title: 'Build it again' }), button('Rename', () => P.startRename(r.id))] : []), ...(r.id !== 'alamo' ? [button(sure === r.id ? 'Delete?' : 'Delete', () => { if (sure === r.id) { sure = ''; picked.clear(); builds.remove(r); changed(); } else { sure = r.id; draw(); } }, { disabled: r.id === place.id, title: r.id === place.id ? 'This place is open. Open another one first.' : builds.possible ? 'Move it to the Recycle Bin' : 'Remove it from this browser' })] : [])));
   }
   // Turns the globe only when a chosen place is out of sight, or too small to see its shape
   function frame() {

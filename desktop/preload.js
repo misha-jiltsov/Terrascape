@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('desktop', {
   clearCache: () => ipcRenderer.invoke('cache:clear'),
   places: () => ipcRenderer.invoke('places:list'),
   removePlace: id => ipcRenderer.invoke('places:remove', id),
+  putPlace: place => ipcRenderer.invoke('places:put', place),
   renamePlace: (id, name) => ipcRenderer.invoke('places:rename', id, name),
   addDetails: (id, older) => ipcRenderer.invoke('places:details', id, older === true),
   hardware: () => ipcRenderer.invoke('places:hardware'),

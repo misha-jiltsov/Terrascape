@@ -96,9 +96,20 @@ Then open http://localhost:8124.
 - **See where data exists**: switch on "What can be built here" in the Layers panel.
 - **Walk**: click the view to look around (Esc frees the mouse), W A S D to walk, Shift to run, C to crouch, Space to jump. Press Space twice to fly.
 - **Inspect**: click a building, tree or car for its facts and their sources.
+- **Share**: "Export…" and "Import…" in the Project menu, see below.
 - **F1** lists all shortcuts.
 
 The places you build, downloads and settings stay in `%APPDATA%\Terrascape` on your computer. The map services you use do see which area you ask them for.
+
+### Share places
+
+"Export…" in the Project menu saves whole places, squares drawn on the map or single buildings, from one or several places, in one small `.place` file. One building takes 8 to 79 KB, a place with the land around it up to about 10 MB. "Import…", or dropping the file on the window, adds it. Where it overlaps with something you already have, the two are merged, and the old version goes to the Recycle Bin.
+
+Data whose licence does not allow sharing is left out, and every file carries the credits of its sources. More in [docs/sharing.md](docs/sharing.md).
+
+### A website that only shows places
+
+`node tools/make-site.mjs` writes the viewer to `site/` as plain files for any web host. It shows the example, the globe and any `.place` file a visitor opens, but it cannot build places. Opened files stay in the visitor's browser. Make the example place first (see [Run it](#run-it)). There is no public site yet. More in [docs/website.md](docs/website.md).
 
 ### Real house fronts from street photos
 

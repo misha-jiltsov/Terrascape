@@ -52,7 +52,8 @@ import { createToolbar } from './ui/toolbar.js';
 import { createProject } from './ui/project.js';
 import { createPhoto } from './ui/photo.js';
 import { createScenePanel } from './ui/panels/scene.js';
-import { createSourcesPanel, knowPhotos } from './ui/panels/sources.js';
+import { createSourcesPanel } from './ui/panels/sources.js';
+import { knowPhotos } from './data/credits.js';
 import { createPropertiesPanel, createLegend } from './ui/panels/properties.js';
 import { createConsolePanel } from './ui/panels/console.js';
 import { createPerformancePanel } from './ui/panels/performance.js';
@@ -63,6 +64,10 @@ import { createEarth, loadEarth } from './earth/index.js';
 import { createSearch } from './earth/search.js';
 import { createSelect } from './earth/select.js';
 import { createBuilds } from './state/builds.js';
+import { appLink, createShelf } from './state/shelf.js';
+import { createShare } from './state/share.js';
+import { createExport } from './ui/exporting.js';
+import { createImport } from './ui/importing.js';
 import { createPicks } from './earth/picks.js';
 import { createRegenerate } from './ui/regenerate.js';
 import { createHelp } from './ui/help.js';
@@ -86,12 +91,13 @@ const step = async (name, work) => {
 
 // ---------- the place
 const store = createStore(), canvas = $('c');
-const earthData = await step('Loading names and borders', loadEarth), places = window.desktop?.places ? await desktop.places().catch(() => []) : [];
+const earthData = await step('Loading names and borders', loadEarth), shelf = createShelf(), places = await shelf.list().catch(e => { log(e.message, 'warning', 'Places'); return []; }), site = !window.desktop; // site: the website, which shows places and never builds any
+document.body.classList.toggle('site', site);
 knowPhotos(earthData.sources.imagery);
 if (store.get('place') !== 'alamo' && !places.some(p => p.id === store.get('place'))) { log('The last place is no longer there. Alamo Square is shown instead.', 'warning'); store.set('place', 'alamo'); store.set('camera', null); }
 const place = await step('Loading the place', () => loadPlace(store.get('place'))), { D, cars } = place, stage = createStage(canvas), { gl } = stage, wide = place.kind === 'land';
 // Workers prepare pieces of the place in the background: some for the land, and one that knows the houses and forests of a wide place
-const stream = createStreaming(), lines = [place.land, place.town?.land, place.ring].filter(Boolean).map(l => ({ path: l.path, sea: place.about.sea, bed: l.bed })), pool = stream.pool(wide || place.town ? landWorkers(stream.cores) : 1, { do: 'land', lands: lines }), things = wide ? stream.pool(1, { do: 'place', bed: place.land.bed && { at: place.land.bed.at, even: place.land.bed.even || place.land.bed.raw }, hard: (place.streetPlan?.flats || []).filter(f => !f.pit && f.k !== S.grass && f.k !== S.earth).map(f => f.outer || f.p), paved: place.streets?.settled(), shops: (place.shops?.houses || []).map(i => [i, D.houses[i].shops, D.houses[i].walls]), sides: D.houses.flatMap((h, i) => h.homes ? [[i, h.homes]] : []), id: place.id, about: place.about, lands: lookOf(place.about) }) : place.town ? stream.pool(1, { do: 'place', id: place.town.id, about: place.town.about, lands: lookOf(place.about) }) : null;
+const stream = createStreaming(), lines = [place.land, place.town?.land, place.ring].filter(Boolean).map(l => ({ path: l.path, sea: place.about.sea, bed: l.bed })), pool = stream.pool(wide || place.town ? landWorkers(stream.cores) : 1, { do: 'land', lands: lines }), things = wide ? stream.pool(1, { do: 'place', bed: place.land.bed && { at: place.land.bed.at, even: place.land.bed.even || place.land.bed.raw }, hard: (place.streetPlan?.flats || []).filter(f => !f.pit && f.k !== S.grass && f.k !== S.earth).map(f => f.outer || f.p), paved: place.streets?.settled(), shops: (place.shops?.houses || []).map(i => [i, D.houses[i].shops, D.houses[i].walls]), sides: D.houses.flatMap((h, i) => h.homes ? [[i, h.homes]] : []), id: place.id, about: place.about, lands: lookOf(place.about) }) : null, townThings = place.town ? stream.pool(1, { do: 'place', id: place.town.id, about: place.town.about, lands: lookOf(place.about) }) : null;
 const early = l => { gl.compile(l.sample, eye, stage.scene); pool.started.then(() => l.early(), () => {}); return l; };
 for (const p of stream.pools) p.started.catch(e => log(e.message, 'error', 'Loading'));
 // A place from a laser scan is drawn whole; land over many kilometres is drawn in tiles that come and go as the viewer moves.
@@ -103,8 +109,8 @@ const town = place.town, far = wide ? { blocks: 0 } : town ? { blocks: 0, materi
 const terrain = wide ? { textures: [] } : await step('Painting streets and grass', () => prepare(addGround(stage, place))), ring = place.ring ? early(addLand(stage, place.ring, { layer: wide ? 'terrain' : 'city', far: true, stream, pool })) : null, land = wide ? early(addLand(stage, place.land, { around: place.ring, mask: place.mask, stream, pool })) : null, townLand = town ? early(addLand(stage, town.land, { layer: 'city', through: !!place.wet, around: place.ring, stream, pool })) : null, lands = [land, townLand, ring].filter(Boolean);
 stage.closeTrees = closeTrees(stage);
 const buildings = await step('Rebuilding the houses', () => wide ? addManyBuildings(stage, place, { stream, pool: things }) : prepare(addBuildings(stage, place))), forest = wide ? addForest(stage, place, { stream, pool: things }) : null;
-const group = () => { const g = new THREE.Group(); stage.layers.city.add(g); return g; }, around = town ? [addManyBuildings(stage, town, { stream, pool: things, into: group() }), addForest(stage, town, { stream, pool: things, into: group() })] : []; // the city around a place from a laser scan
-if (town) { addBridges(stage, place.decks); addRiverWalls(stage, place); }
+const group = () => { const g = new THREE.Group(); stage.layers.city.add(g); return g; }, around = town ? [addManyBuildings(stage, town, { stream, pool: townThings, into: group() }), addForest(stage, town, { stream, pool: townThings, into: group() })] : []; // the city around a place from a laser scan, or around two such places that became one
+if (town && !wide) { addBridges(stage, place.decks); addRiverWalls(stage, place); }
 if (wide) addBridges(stage, place.decks ||= decksOf(place));
 addCanopies(stage, place); if (place.streets) { finishRules(place, wide ? await things.started.then(() => things.run({ do: 'trunks' })) : undefined); /* the worker has to know the place first */ await loadPlayShapes(); }
 const streets = place.streets ? prepare(addStreets(stage, place, { stream, pool: stream.pool(1, streetJob(place)) })) : null;
@@ -124,7 +130,7 @@ const catalogue = createCatalogue(place), selection = createSelection(stage, pla
 const context = gl.getContext(), info = context.getExtension('WEBGL_debug_renderer_info'), gpuName = info ? context.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
 let movedAt = 0, lastSeen = ''; // when the view last changed
 let properties = null, earth = null, unready = 1; // unready: the 3D place is not ready for the flight down, so its first picture would be slow
-const hardware = await readHardware(gl, gpuName), light = q => { viewer.near = q.near; for (const l of lands) l.error = q.error; if (wide) { buildings.reach = q.houses; forest.reach = q.forest; forest.thick = q.plants; } else if (town) { around[0].reach = q.houses; around[1].reach = q.forest; around[1].thick = q.plants; } viewer.refresh(); };
+const hardware = await readHardware(gl, gpuName), light = q => { viewer.near = q.near; for (const l of lands) l.error = q.error; if (wide) { buildings.reach = q.houses; forest.reach = q.forest; forest.thick = q.plants; } if (town) { around[0].reach = q.houses; around[1].reach = q.forest; around[1].thick = q.plants; } viewer.refresh(); };
 // sun shadows: the size the quality preset chose, larger in the realistic look (render/realistic.js), with soft edges there
 let baseShadow = 0; const shadows = () => { if (!baseShadow) return; const [f, top] = shadowFactor(), most = hardware.separate ? top : Math.min(top, 4096) /* a chip that shares the computer's memory never gets High's 8192 */, size = Math.min(baseShadow * f, gl.capabilities.maxTextureSize, Math.max(baseShadow, most)); sky.sun.shadow.radius = f > 1 ? 1.8 : 1; sky.sun.shadow.mapSize.set(size, size); sky.sun.shadow.map?.dispose(); sky.sun.shadow.map = null; gl.shadowMap.needsUpdate = true; };
 shadowHook(() => { shadows(); viewer.refresh(); });
@@ -161,12 +167,13 @@ const open = async r => {
 };
 earth = createEarth({ stage, canvas, camera, viewer, place, places, open, store, box: globeBox, rect: () => viewports.main, data: earthData }); earth.detail(quality.preset);
 const search = createSearch({ data: earthData.names, service: earthData.sources.search, regions: earth.regions, go: earth.go, goRegion: r => earth.visit(r) });
-const select = createSelect({ earth, surface: canvas, box: globeBox, rect: () => viewports.main }), builds = createBuilds({ earth }), again = createRegenerate({ earth, builds, place, open }), picks = earth.picks = createPicks({ earth, builds, again, place, box: globeBox, rect: () => viewports.main });
+const select = createSelect({ earth, surface: canvas, box: globeBox, rect: () => viewports.main }), builds = createBuilds({ earth, shelf }), again = createRegenerate({ earth, builds, place, open }), share = createShare(), exporting = createExport({ earth, share, place, selection }), picks = earth.picks = createPicks({ earth, builds, again, place, box: globeBox, rect: () => viewports.main, exporting });
+const importing = createImport({ earth, share, shelf, builds, place, open, changed: (r, isNew) => { earth.addRegion(r); if (!isNew) builds.renew(r.id); } });
 // A place that was built while the map service was busy has no pavements and courts: they are asked for now
-const oldMap = place.streets && (place.streets.details.v || 0) < DETAILS_NOW; if (place.id !== 'alamo' && (!place.streets || oldMap)) builds.details(place.about, oldMap).then(ok => { if (ok) document.body.append(h('button', { class: 'came', onclick: () => open(place) }, oldMap ? 'Newer map details have arrived: schools, petrol stations, shops. Show them' : 'Pavements, courts and street lamps have arrived. Show them')); });
+const oldMap = place.streets && (place.streets.details.v || 0) < DETAILS_NOW; if (!site && place.id !== 'alamo' && (!place.streets || oldMap)) builds.details(place.about, oldMap).then(ok => { if (ok) document.body.append(h('button', { class: 'came', onclick: () => open(place) }, oldMap ? 'Newer map details have arrived: schools, petrol stations, shops. Show them' : 'Pavements, courts and street lamps have arrived. Show them')); });
 // The right button on the pin of a place
 const pinMenu = h('div', { class: 'menu', popover: 'auto' }); document.body.append(pinMenu);
-earth.onMenu = (r, x, y) => { const own = r.id !== 'alamo' && builds.possible, close = f => () => { pinMenu.hidePopover(); f(); }; pinMenu.replaceChildren(item('Fly there', close(() => earth.visit(r))), ...(own ? [item('Regenerate…', close(() => again.show([r])), { note: r.pipeline < r.latest ? 'outdated' : '' }), item('Rename', close(() => { picks.pick(r); picks.startRename(r.id); })), item(again.picked.has(r.id) ? 'Unselect' : 'Select', close(() => picks.pick(r, { more: true })), { note: again.picked.size ? `${again.picked.size} selected` : '' }), again.picked.size ? item('Regenerate the selected…', close(() => again.show(earth.regions.filter(q => q.id !== 'alamo' && again.picked.has(q.id))))) : null] : []).filter(Boolean)); pinMenu.style.left = Math.min(x, innerWidth - 260) + 'px'; pinMenu.style.top = Math.min(y, innerHeight - 160) + 'px'; pinMenu.showPopover(); };
+earth.onMenu = (r, x, y) => { const own = r.id !== 'alamo' && builds.possible, close = f => () => { pinMenu.hidePopover(); f(); }; pinMenu.replaceChildren(item('Fly there', close(() => earth.visit(r))), ...(own ? [item('Export…', close(() => exporting.show([r]))), item('Regenerate…', close(() => again.show([r])), { note: r.pipeline < r.latest ? 'outdated' : '' }), item('Rename', close(() => { picks.pick(r); picks.startRename(r.id); })), item(again.picked.has(r.id) ? 'Unselect' : 'Select', close(() => picks.pick(r, { more: true })), { note: again.picked.size ? `${again.picked.size} selected` : '' }), again.picked.size ? item('Regenerate the selected…', close(() => again.show(earth.regions.filter(q => q.id !== 'alamo' && again.picked.has(q.id))))) : null] : []).filter(Boolean)); pinMenu.style.left = Math.min(x, innerWidth - 260) + 'px'; pinMenu.style.top = Math.min(y, innerHeight - 160) + 'px'; pinMenu.showPopover(); };
 // Choosing a workspace also chooses between the globe and the 3D place. A flight that ends in the other world brings its workspace along.
 let home = store.get('workspace') === 'earth' ? 'inspect' : store.get('workspace');
 const useWorkspace = k => { if (earth.busy) return toolbar.show(); if (k !== 'earth') home = k; else selection.select(null); workspace.use(k); earth.swap(k === 'earth' ? 'earth' : 'place'); };
@@ -182,14 +189,14 @@ const buildPanel = createBuildPanel({ photos: earthData.sources.imagery, earth, 
 properties = createPropertiesPanel({ place, selection, settings, quality: () => quality, setQuality, setManual, memory: () => store.get('memory'), setMemory: v => { setMemory(v); properties.refresh(); }, frame, catalogue, camera, saveWalking: () => store.set('walking', { ...camera.how }) });
 const viewports = createViewports({ center, store, place, camera, selection, secondary, viewer, onViews: v => workspace.setViews(v) });
 properties.only = 'place';
-const dataHere = createDataHerePanel({ coverage: earth.coverage, earth, show: () => workspace.show('here') }); earth.onSpot = dataHere.open; createCoverageLegend({ coverage: earth.coverage, earth, box: globeBox });
+const dataHere = createDataHerePanel({ coverage: earth.coverage, earth, show: () => workspace.show('here') }); if (!site) earth.onSpot = dataHere.open; createCoverageLegend({ coverage: earth.coverage, earth, box: globeBox });
 const panels = {
-  scene: createScenePanel({ settings, catalogue, selection, counts, choose, city: place.id === 'alamo' ? 'downtown' : 'around it' }), layers: createLayersPanel({ earth, place, builds, again }), sources: createSourcesPanel({ place, satellite: earthData.sources.imagery.satellite }), properties, layer: createLayerPanel({ earth }), build: buildPanel, here: dataHere.panel,
+  scene: createScenePanel({ settings, catalogue, selection, counts, choose, city: place.id === 'alamo' ? 'downtown' : 'around it' }), layers: createLayersPanel({ earth, place, builds, again }), sources: createSourcesPanel({ place, satellite: earthData.sources.imagery.satellite }), properties, layer: createLayerPanel({ earth }), ...(site ? {} : { build: buildPanel, here: dataHere.panel }),
   console: createConsolePanel(), performance: createPerformancePanel({ monitor, quality, gpuName, canvas, earth, stream, hardware, place, camera, views: VIEWS }), tasks: createTasksPanel(),
 };
 const workspace = createWorkspace({ store, panels, center, onRect: r => viewports.layout(r) }); viewports.connect(workspace); center.append(createLegend({ settings, place }));
 const capture = () => { draw(); const r = viewports.main, k = canvas.width / innerWidth, c = h('canvas'); c.width = Math.round(r.w * k); c.height = Math.round(r.h * k); c.getContext('2d').drawImage(canvas, r.x * k, r.y * k, c.width, c.height, 0, 0, c.width, c.height); return c; };
-const project = createProject({ store, workspace, capture, place, camera, help: () => help.toggle(), photo: k => photo.take(k) });
+const project = createProject({ store, workspace, capture, place, camera, help: () => help.toggle(), photo: k => photo.take(k), exporting, importing });
 const photo = createPhoto({ settings, viewer, camera, viewports, ready: () => { const ok = earth.mode === 'place' && !earth.busy && !camera.fly; if (!ok) log('A photo needs a place that is open in the 3D view.', 'warning'); return ok; } });
 const toolbar = createToolbar({ workspace, split: () => viewer.split, settings, store, camera, quality: () => quality, setQuality, setSplit: viewports.setSplit, earth, search, useWorkspace, place, select, startSelect: buildPanel.start, chosen: () => workspace.show('build'), project });
 // ---------- help: the card for newcomers, and the sheet of shortcuts
@@ -198,7 +205,7 @@ const help = createHelp({ box: center, seen: store.get('welcomed') || query.has(
   ...(place.kind === 'land' ? [] : [[`Walk through ${place.about.name}`, 'Click the view, then look with the mouse and walk with W A S D. Space jumps, Space twice flies, Esc frees the mouse.', () => { if (earth.mode === 'earth') useWorkspace(home); camera.go('street', true); }]]),
   ['Ask what is real', 'Colours show which shapes were measured, worked out or invented.', () => { if (earth.mode === 'earth') useWorkspace(home); settings.set('overlay', 'shape'); }],
   ['Find a place on Earth', 'Fly the globe, or type a name in the search field.', () => toGlobe(() => search.focus())],
-  ...(window.desktop ? [['Build a place of your own', 'Draw a rectangle on the globe. The app fetches open data and builds it on this computer.', () => toGlobe(() => buildPanel.start('rect'))]] : []),
+  ...(window.desktop ? [['Build a place of your own', 'Draw a rectangle on the globe. The app fetches open data and builds it on this computer.', () => toGlobe(() => buildPanel.start('rect'))]] : [['Open a place file', 'Places are made in the desktop app and saved as small .place files. Open one here, or drop it on this page. It stays in this browser and is sent nowhere.', () => importing.ask()], ['Build a place of your own', `That needs the free desktop app for Windows: building takes open laser scans and maps, and the power of a whole computer. ${appLink() ? 'Click to get it.' : 'What it builds can be exported and opened here.'}`, () => { if (appLink()) window.open(appLink(), '_blank', 'noopener'); else importing.ask(); }]]),
 ] });
 
 const hud = createHud(camera);
@@ -239,7 +246,7 @@ const tick = now => {
 // The same handles the browser console and the tests use
 const P = window.place = Object.assign(camera, {
   errors, facts: () => ({ steps: place.whole?.steps, mansards: place.laserBanded?.even, listed: place.uses?.listed, loose: place.check?.level?.loose, sameStone: place.check?.sameStone, passages: place.passages?.spots, left: place.passages?.left, shore: place.shore, terraces: place.levelled?.terraces, indoors: place.indoors, railed: place.check?.railed, overYards: place.check?.overYards, pits: place.check?.level?.pits, cut: place.passages?.cut, ways: place.passages?.ways, floodlights: place.streetPlan?.count?.floodlights }), benchGround: place.ground, benchHalf: place.HALF, streaming: () => stream.queue > 0, stream, hardware, monitor, setManual, setMemory, blocked: place.blocked, solids, gpu: () => gpuName, triangles: () => monitor.stats()?.triangles, fps: () => Math.round(monitor.stats()?.fps || 0), stats: monitor.stats, quality, setQuality, set: (k, v) => settings.set(k, v),
-  showOrigin: v => settings.set('overlay', v), setSplit: viewports.setSplit, setClean: workspace.setBare, workspace, viewports, secondary, selection, catalogue, settings, choose, rayAt, draw, earth, search, useWorkspace, select, builds, buildPanel, again, photo, cars: place.cars, streetAt: place.streets?.at, hedges, shrubs, plan: place.streetPlan, about: place.about, land, ring, forest, sky, stage, viewer, buildings, streets,
+  showOrigin: v => settings.set('overlay', v), setSplit: viewports.setSplit, setClean: workspace.setBare, workspace, viewports, secondary, selection, catalogue, settings, choose, rayAt, draw, earth, search, useWorkspace, select, builds, buildPanel, again, photo, exporting, importing, share, shelf, cars: place.cars, streetAt: place.streets?.at, hedges, shrubs, plan: place.streetPlan, about: place.about, land, ring, forest, sky, stage, viewer, buildings, streets,
 });
 viewer.split = clamp(query.has('split') ? +query.get('split') || 0 : store.get('split')); quality.set(query.get('quality') || store.get('quality')); fit(); workspace.setBare(query.has('clean')); toolbar.show(); properties.refresh();
 const arriving = arrival?.id === place.id, start = query.get('view') || store.get('camera'); camera.go(typeof start === 'string' ? (VIEWS[start] ? start : 'postcard') : isView(start) ? start : 'postcard');

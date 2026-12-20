@@ -1,7 +1,7 @@
 {
   "name": "terrascape",
   "productName": "Terrascape",
-  "version": "0.9.43",
+  "version": "0.9.44",
   "description": "Explore real locations rebuilt in 3D from open laser scans, aerial photos and maps.",
   "author": "alex",
   "private": true,

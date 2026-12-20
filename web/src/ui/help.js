@@ -2,12 +2,12 @@
 import { h, iconButton } from './dom.js';
 
 const SHEET = [
-  ['Anywhere', [['F1', 'This sheet'], ['1 to 5', 'Earth, Explore, Inspect, Maps, Performance'], ['H', 'Hide all panels, and show them again'], ['Ctrl S', 'Save the project to a file'], ['Ctrl O', 'Open a project file'], ['Esc', 'Close, or let go of what is chosen'], ...(window.desktop ? [['F11', 'Full screen']] : [])]],
+  ['Anywhere', [['F1', 'This sheet'], ['1 to 5', 'Earth, Explore, Inspect, Maps, Performance'], ['H', 'Hide all panels, and show them again'], ['Ctrl S', 'Save the project to a file'], ['Ctrl O', 'Open a project file'], ['Drop', 'A .place file on the window: import it'], ['Esc', 'Close, or let go of what is chosen'], ...(window.desktop ? [['F11', 'Full screen']] : [])]],
   ['In a 3D place', [['Click', 'Look around with the mouse. Esc frees it again'], ['Drag', 'Look around without that'], ['W A S D', 'Walk (arrow keys too)'], ['Shift', 'Run'], ['C', 'Crouch: slow, and never over an edge'], ['Space', 'Jump'], ['Space twice', 'Fly, and stop flying'], ['F', 'Show the chosen thing from above']]],
   ['While flying', [['Space', 'Up'], ['Shift', 'Down. Touch the ground to walk again'], ['W twice', 'Fly (or run) fast']]],
   ['Inspecting', [['Click', 'With the mouse caught: what is at the cross, and where its data comes from'], ['Space', 'In a view from above: start flying']]],
   ['On the globe', [['Drag', 'Move the Earth'], ['Wheel, + −', 'Closer and further away'], ['Right drag', 'Lean and turn (or hold Shift and drag)'], ['W A S D', 'Move (arrow keys too)'], ['Q E', 'Turn'], ['N', 'North up'], ['/', 'Find a place'], ['Double click', 'Fly closer']]],
-  ['Choosing a region to build', [['Drag', 'Draw a rectangle'], ['Click', 'Set a corner of a polygon'], ['Enter', 'Finish the polygon'], ['Backspace', 'Take back the last corner'], ['Arrow keys', 'Move a corner that has the focus'], ['Delete', 'Remove that corner'], ['Esc', 'Cancel']]],
+  ...(window.desktop ? [['Choosing a region to build', [['Drag', 'Draw a rectangle'], ['Click', 'Set a corner of a polygon'], ['Enter', 'Finish the polygon'], ['Backspace', 'Take back the last corner'], ['Arrow keys', 'Move a corner that has the focus'], ['Delete', 'Remove that corner'], ['Esc', 'Cancel']]]] : []),
 ];
 
 // steps: [[what the button says, one line about it, what it does]]. seen: was the card closed before? onSeen(): it has been closed now

@@ -37,7 +37,7 @@ async function serve(request) {
   if (url.host === 'place' && url.pathname === '/search') return tiles.find(url);
   if (url.host === 'place' && url.pathname === '/where') return tiles.where(url);
   // Places the user built are served from their own folder: /places/<id>/<file>, with land in /land and /tiles
-  let file, root = WEB, name = url.pathname; const own = name.match(/^\/places\/([^/]+)\/((?:land\/|town\/)?(?:tiles\/\d+-\d+-\d+|[a-z]+)\.(?:bin|json|jpg))$/);
+  let file, root = WEB, name = url.pathname; const own = name.match(/^\/places\/([^/]+)\/((?:land\/|town\/)?(?:tiles\/\d+-\d+-\d+|[a-z]+(?:-[a-z]+)?)\.(?:bin|json|jpg))$/);
   if (own) { if (!ID.test(own[1])) return new Response('Not allowed', { status: 403 }); root = path.join(builder.places, own[1]); name = '/' + own[2]; }
   try { file = path.resolve(root, '.' + decodeURIComponent(name)); } catch { return new Response('Bad request', { status: 400 }); }
   const inside = path.relative(root, file);
@@ -109,6 +109,7 @@ function setUpRequests() {
   answer('places:details', builder.details);
   answer('places:remove', builder.remove);
   answer('places:rename', builder.rename);
+  answer('places:put', builder.put);
   answer('places:hardware', builder.hardware);
   answer('build:plan', builder.plan);
   answer('build:start', builder.build);

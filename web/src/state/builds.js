@@ -4,12 +4,12 @@ import { log, startTask } from '../core/log.js';
 // Rough share of the whole time per step, only for the bar of the whole build
 const PART = { plan: 3, heights: 3, photo: 14, map: 12, points: 32, grid: 8, recognise: 18, far: 9, save: 1 }, LAND = { sections: 60, dem: 5, cover: 3, picture: 4, map: 8, land: 8, buildings: 20, tiles: 24, houses: 4, 'ring-dem': 8, 'ring-cover': 2, 'ring-picture': 3, 'ring-map': 3, 'ring-land': 3, 'ring-tiles': 12, save: 1 }, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 
-export function createBuilds({ earth }) {
+export function createBuilds({ earth, shelf }) {
   const listeners = new Set(), built = new Set(), photos = new Set(), tell = () => { for (const f of listeners) f(); }, here = !!window.desktop?.planBuild; let hear = null;
   const plain = e => e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
-  // waiting: places that will be built again after this one. fresh: places that were built while this page was open
+  // renew: an import changed this place. waiting: places that will be built again after this one. fresh: places that were built while this page was open
   const B = {
-    possible: here, current: null, last: null, waiting: [], fresh: new Set(), onChange: f => { listeners.add(f); }, onBuilt: f => { built.add(f); }, onPhotos: f => { photos.add(f); },
+    possible: here, renew(id) { B.fresh.add(id); tell(); }, current: null, last: null, waiting: [], fresh: new Set(), onChange: f => { listeners.add(f); }, onBuilt: f => { built.add(f); }, onPhotos: f => { photos.add(f); },
     hardware: () => here ? desktop.hardware() : Promise.resolve(null),
     // Works out what a build would need. said(text) hears what it is doing. Asking again ends the one before.
     async plan(job, said) { hear = said; try { return await desktop.planBuild(job); } catch (e) { throw new Error(plain(e)); } },
@@ -22,7 +22,7 @@ export function createBuilds({ earth }) {
     unqueue(id) { if (here) desktop.unqueue(id); },
     cancel() { if (here) desktop.cancelBuild(); },
     async rename(r, name) { try { earth.addRegion(await desktop.renamePlace(r.id, name)); } catch (e) { throw new Error(plain(e)); } },
-    async remove(r) { const t = startTask(`Move ${r.name} to the Recycle Bin`); try { await desktop.removePlace(r.id); earth.removeRegion(r.id); t.done('It can be restored from there'); } catch (e) { t.fail(plain(e)); } },
+    async remove(r) { const t = startTask(here ? `Move ${r.name} to the Recycle Bin` : `Remove ${r.name}`); try { await shelf.remove(r.id); earth.removeRegion(r.id); t.done(here ? 'It can be restored from there' : 'Open its file again to bring it back'); } catch (e) { t.fail(plain(e)); } },
   };
   function begin(name, kind, began = Date.now(), again = false) { B.last = null; B.current = { name, began, part: kind === 'land' ? LAND : PART, steps: new Map(), done: 0, step: 'Starting', again, task: startTask(`${again ? 'Regenerate' : 'Build'} ${name}`, { stop: B.cancel, began }) }; log(`Started building ${name} in the background`, 'info', 'Builder'); tell(); }
   function step(m) {

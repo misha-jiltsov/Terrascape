@@ -1,6 +1,6 @@
 // Reads the real fronts of houses out of 360-degree street photos (photo-round.mjs): cuts every front out of its best photos, flattens it, and lets an open AI model
 // that runs on this computer (find-parts.mjs) mark windows, doors, garage doors and steps. Writes data/round/<house>-<n>.jpg and data/round/found.json; merge-fronts.mjs makes one plan per house of it.
-//   node read-fronts.mjs [only streets with this name]
+//   node photos/read-fronts.mjs [only streets with this name]
 // Kept light, so that the computer stays usable: first all the cutting, then the model that finds things, each in a process of its own that starts afresh after a few houses. It can be stopped at any time and goes on where it was.
 import fs from 'node:fs'; import os from 'node:os';
 import { env, RawImage } from '@huggingface/transformers';

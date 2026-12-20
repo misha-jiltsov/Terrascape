@@ -1,7 +1,7 @@
 import { areaLook } from '../scene/design.js';
 // Walls in a picture from the air are often in shade, which makes them darker and stronger in colour than they are: very dark ones are lifted and strong ones toned down
 const calm = c => { if (!c) return c; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), g = v[0] * .3 + v[1] * .59 + v[2] * .11, to = g < 130 ? 72 + g * .446 : g; return '#' + v.map(x => Math.max(0, Math.min(255, Math.round(to + (x - g) * .62))).toString(16).padStart(2, '0')).join(''); };
-// House fronts measured in street photos, where somebody made them for this place: fronts.json next to place.json (see merge-fronts.mjs). Most places have none.
+// House fronts measured in street photos, where somebody made them for this place: fronts.json next to place.json (see photos/merge-fronts.mjs). Most places have none.
 // Each house gets what the photos show as h.photo. Answers { count, licence, source, people } for the credits.
 const HOME = new URL('../../', import.meta.url); // also right in a background worker, whose own address lies deeper
 export async function giveFronts(path, houses, laser) {

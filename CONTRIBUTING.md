@@ -25,7 +25,7 @@ The code is under the [MIT licence](LICENSE). Code you contribute will be under 
 - Run the speed test (Performance panel) before and after, on the same place, with other programs closed. Single runs differ by a few frames per second; three runs tell more.
 - Look at a laser place and at a terrain place, with "Where shapes come from" switched on as well.
 - If places are built differently, compare the files of one place before and after.
-- `node licences.mjs` after adding or updating a package.
+- `node tools/licences.mjs` after adding or updating a package.
 
 `node tests/names.mjs` and `node tests/places.mjs` need no data and run in seconds. The other files in `tests/` check a place you have built; each says at the top how to run it.
 

@@ -1,6 +1,6 @@
 // Nudges a 360-degree street photo into place by its skyline. The points Mapillary gives for a drive lie on the walls, so they say how far away the houses are,
 // but a row of equal walls looks the same a metre further along the street. Roofs do not: where one house ends and a higher one starts, the skyline has a step, and the laser scan knows where that step is.
-//   node photo-skyline.mjs           nudges every placed photo, writes data/photos/round-nudges.json
+//   node photos/photo-skyline.mjs           nudges every placed photo, writes data/photos/round-nudges.json
 import fs from 'node:fs'; import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { RawImage } from '@huggingface/transformers';

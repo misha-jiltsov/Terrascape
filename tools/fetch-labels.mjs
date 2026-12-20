@@ -1,5 +1,5 @@
 // Makes web/earth/places.json (names and borders for the Earth view) from Natural Earth, which is in the public domain.
-// Run: node fetch-labels.mjs
+// Run: node tools/fetch-labels.mjs
 import fs from 'node:fs';
 const get = async f => { const r = await fetch(`https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/${f}.geojson`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return (await r.json()).features; };
 const round = v => Math.round(v * 1000) / 1000;

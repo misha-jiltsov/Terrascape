@@ -1,22 +1,22 @@
 // Step 5 (optional): reads real wall colours and window rows from openly licensed street photos.
-//   node recognise-facades.mjs
-// 1. find photos (street-photos.mjs)  2. label their pixels with an open AI model (photo-labels.mjs)
-// 3. work out where each was taken by matching its skyline to the laser scan (photo-pose.mjs)
-//    Mapillary photos come with 3D points, which are fitted to the scanned walls instead (photo-cloud.mjs)
-//    or, for clear photos that fail this, use the corners marked by hand in house-fronts.json
+//   node example/recognise-facades.mjs
+// 1. find photos (photos/street-photos.mjs)  2. label their pixels with an open AI model (photos/photo-labels.mjs)
+// 3. work out where each was taken by matching its skyline to the laser scan (photos/photo-pose.mjs)
+//    Mapillary photos come with 3D points, which are fitted to the scanned walls instead (photos/photo-cloud.mjs)
+//    or, for clear photos that fail this, use the corners marked by hand in example/house-fronts.json
 // 4. cut out every house front the photo really sees, flatten it, and measure colour and windows
 // Writes web/facades.json. The viewer uses it where it exists and falls back to invented fronts elsewhere.
 import fs from 'node:fs';
-import { WORK, meta } from './photo-paths.mjs';
+import { WORK, meta } from '../photos/photo-paths.mjs';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { env, pipeline, RawImage } from '@huggingface/transformers';
-import { commons, mapillary, download } from './street-photos.mjs';
-import { label, readLabels } from './photo-labels.mjs';
-import { D, solve } from './photo-pose.mjs';
-import { placeByCloud, revive } from './photo-cloud.mjs';
-import { couldSee, flatten, flattenMarked, frontOf, wallColour, windowGrid } from './facade-measure.mjs';
-import { summarise } from './facade-summary.mjs';
+import { commons, mapillary, download } from '../photos/street-photos.mjs';
+import { label, readLabels } from '../photos/photo-labels.mjs';
+import { D, solve } from '../photos/photo-pose.mjs';
+import { placeByCloud, revive } from '../photos/photo-cloud.mjs';
+import { couldSee, flatten, flattenMarked, frontOf, wallColour, windowGrid } from '../photos/facade-measure.mjs';
+import { summarise } from '../photos/facade-summary.mjs';
 env.cacheDir = 'data/models';
 
 // A photo is trusted only if its skyline fits the scan closely, the buildings it shows are where the scan says, no other direction fits nearly as well,
@@ -52,7 +52,7 @@ async function main() {
     await big.save(`${WORK}fronts/${k}-${p.id}.png`); if (!seen.has(k)) seen.set(k, []);
     seen.get(k).push({ photo: p.id, year: p.year, source: p.source, group: p.cluster || p.id, evening: marked.evening.includes(p.id), how, colour: wallColour(c), grid, share: +c.share.toFixed(2), scale: +c.scale.toFixed(1), weight: c.share * c.facing * Math.min(1, c.scale / 25) });
   };
-  const marked = JSON.parse(fs.readFileSync('house-fronts.json')); // evening: photos in golden or street light, whose colours are not to be trusted
+  const marked = JSON.parse(fs.readFileSync('example/house-fronts.json')); // evening: photos in golden or street light, whose colours are not to be trusted
   for (const p of photos) {
     if (!good.includes(p) && !marked[p.id] && !views.has(p.id)) continue; const image = (await RawImage.read(p.file)).rgb(), L = readLabels(p.file.replace(/\.jpg$/, '.lab'));
     for (const f of marked[p.id] || []) { const k = D.houses.findIndex(h => h.id === f.house), h = D.houses[k]; if (!h) continue; const eaves = h.roof.k === 'gable' ? h.roof.r - 2.6 : h.roof.z; await measure(k, p, ...(c => [c, c.pix])(flattenMarked(f.corners, Math.max(5, eaves - h.g), image, L)), 'marked'); }

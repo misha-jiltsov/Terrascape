@@ -1,8 +1,41 @@
 # Terrascape
 
+> **This is an early-stage side project, not a finished product.** Expect bugs: odd roofs, strange walls, things in the wrong place, builds that fail. It is something I work on for fun, it changes often, and a new version can break what worked before. If you find something broken, an issue with a picture helps.
+
 Terrascape rebuilds real locations as 3D scenes you can walk around, from open laser scans, aerial photos, satellite data and maps. You start on a globe, draw a region, and the Windows app downloads the data and builds the place on your own computer. Building needs no account, key or payment.
 
-This is a personal project, version 0.9, tested on one Windows laptop. See [known limits](#known-limits).
+## What it makes
+
+On the left is the input: laser heights with a picture from above laid over them. On the right is what the app builds from that and the street map. Both are seen from the same spot.
+
+**Alamo Square, San Francisco** (the example that the app opens on)
+
+| Before: the data | After: the rebuilt place |
+| --- | --- |
+| ![A row of houses as blurred columns of laser heights](docs/pictures/alamo-square-scan.jpg) | ![The same row rebuilt, with gables, windows, trees and parked cars](docs/pictures/alamo-square-rebuilt.jpg) |
+| ![The park and the streets around it as raw heights](docs/pictures/alamo-square-above-scan.jpg) | ![The same park rebuilt, with paths, trees, cars and the city behind](docs/pictures/alamo-square-above-rebuilt.jpg) |
+
+**The Strand, London.** There is no open sharp aerial photo here, so the input has only blurred satellite colours.
+
+| Before: the data | After: the rebuilt place |
+| --- | --- |
+| ![Large buildings as rough blocks of laser heights](docs/pictures/strand-scan.jpg) | ![The same buildings with roofs, courtyards, windows and the Thames beside them](docs/pictures/strand-rebuilt.jpg) |
+
+| From the street | From high above |
+| --- | --- |
+| ![A street between tall stone buildings, with trees and a parked car](docs/pictures/strand-street.jpg) | ![The Strand, the Thames and the city around it](docs/pictures/strand-river.jpg) |
+
+**It is still changing.** The same roofs near the Strand in two versions, one after the other. In the newer one, the white building in front has one clean roof instead of scraps. Plenty of other buildings still look like the left picture.
+
+| Version 0.9.40 | Version 0.9.41 |
+| --- | --- |
+| ![A roof broken into slanted scraps](docs/pictures/strand-roofs-0.9.40.jpg) | ![The same roof, flat and whole](docs/pictures/strand-roofs-0.9.41.jpg) |
+
+<sub>Pictures made with the app. Alamo Square: scan USGS, photo USDA NAIP, map © OpenStreetMap contributors. The Strand: scan © Environment Agency 2022 (OGL v3), picture EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, map © OpenStreetMap contributors, Overture Maps Foundation.</sub>
+
+## Where it works
+
+It has been tested on one Windows laptop. See [known limits](#known-limits).
 
 | | Full detail | Terrain |
 | --- | --- | --- |
@@ -20,6 +53,10 @@ Click anything in a place, and its data says **measured**, **estimated** or **in
 | **Estimated**, worked out from the data | roof shapes and wall heights fitted to the scan, the place and size of each tree and car | ground under towns, heights of most buildings, widths of roads |
 | **Invented**, made up by a rule | most windows and doors, trimmings, most wall colours, lane lines, grass | most trees, windows and doors, most colours of walls and roofs, the height of bridges |
 
+![The example coloured by where each shape comes from: blue measured, yellow estimated, red invented](docs/pictures/what-is-real.jpg)
+
+Where each shape comes from: blue is measured, yellow estimated, red invented. Purple is predicted, which means usual for a street like this but seen by nobody.
+
 The shape of a place is close to the real one. Its house fronts are mostly a plausible guess, so do not use a scene as a record of what a building looks like. Comparisons with published heights are in [docs/results.md](docs/results.md) and [docs/generation.md](docs/generation.md).
 
 ## Run it
@@ -30,16 +67,10 @@ You need Windows and [Node.js](https://nodejs.org) 22 or newer.
 
 ```
 npm install
-mkdir data
-node fetch.mjs
-node fetch-map.mjs
-node recognise.mjs
-node recognise-cars.mjs
-node fetch-far.mjs
-node fetch-skyline.mjs
+npm run example
 ```
 
-These fetch the laser scan, photo and map, find the houses, trees and cars, and add the wider city and its towers. The map scripts use the public Overpass servers, which are sometimes busy; run a script again if it fails.
+This fetches the laser scan, photo and map, finds the houses, trees and cars, and adds the wider city and its towers. It uses the public Overpass map servers, which are sometimes busy. If a step fails, run that script and the ones after it again; their order is in `package.json`.
 
 **2. Start the app.**
 
@@ -76,7 +107,7 @@ The places you build, downloads and settings stay in `%APPDATA%\Terrascape` on y
 ### Command line
 
 ```
-node build-place.mjs "Alamo Square" 37.7764 -122.4334 420
+node tools/build-place.mjs "Alamo Square" 37.7764 -122.4334 420
 ```
 
 Name, latitude, longitude and width in metres. The result goes to `data/places`, which the app does not read; it is meant for testing.
@@ -94,10 +125,11 @@ Name, latitude, longitude and width in metres. The result goes to `data/places`,
 | `web/` | the viewer: plain JavaScript modules, no build step |
 | `desktop/` | the Windows app around the viewer (Electron) |
 | `pipeline/` | turns a region into a 3D place |
-| `tools/` | scripts that made the car and playground models |
+| `photos/` | reads real house fronts from street photos |
+| `example/` | makes the Alamo Square example |
+| `tools/` | building from the command line, the data indexes, the car and playground models |
 | `tests/` | checks to run with Node; most take the folder of a built place |
 | `docs/` | how it works, measurements, data sources |
-| `*.mjs` | command line building, the example place, reading street photos |
 
 Two checks need no data: `node tests/names.mjs` and `node tests/places.mjs`.
 

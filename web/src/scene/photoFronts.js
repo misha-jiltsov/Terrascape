@@ -1,4 +1,4 @@
-// House fronts as street photos show them (fronts.json, made by read-fronts.mjs and merge-fronts.mjs): every window, door, garage door and stair where it really is.
+// House fronts as street photos show them (fronts.json, made by photos/read-fronts.mjs and photos/merge-fronts.mjs): every window, door, garage door and stair where it really is.
 // Works the same for any house anywhere: nothing here knows a style, a street or a city. What no photo could see is filled in from the rest of the same front and marked as predicted.
 import { roomAt } from '../data/forecourt.js';
 import { cutWall } from './facade.js';

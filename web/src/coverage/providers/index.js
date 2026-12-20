@@ -1,4 +1,4 @@
-// The sources of coverage. To add one: write a module like its neighbours, make its file in web/coverage (see fetch-coverage.mjs), and list it here.
+// The sources of coverage. To add one: write a module like its neighbours, make its file in web/coverage (see tools/fetch-coverage.mjs), and list it here.
 // Nothing else has to change: the globe, the rules, the legend and the panels only use what is below.
 //   id, name, short   what people see; short is the note beside the name
 //   color             [red, green, blue] on the globe

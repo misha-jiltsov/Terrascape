@@ -1,6 +1,6 @@
 // Where what is known about a building comes from, best first. The same ladder for every building anywhere; a step that has nothing for one building leaves it to the next:
 //   1  an official 3D city model (below) or a laser scan (scan.mjs, sections.mjs)
-//   2  photos: pictures from the air that come with a model (wall-pictures.mjs), street photos (photo-fronts.mjs)
+//   2  photos: pictures from the air that come with a model (wall-pictures.mjs), street photos (photos/photo-fronts.mjs)
 //   3  open data for the whole world: heights, floors, use, material and colour on the map (world.mjs, houses.mjs)
 //   4  what is usual for the country and the kind of building (web/src/scene/regions.js), always marked as invented
 // A new official model only needs an entry here: { id, name, fits(G, half), load(net, G, half, say, at) } with load answering { list, find, has, cities, year } or null.

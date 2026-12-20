@@ -1,4 +1,4 @@
-// node licences.mjs : lists every npm package this project uses with its licence (docs/dependencies.md),
+// node tools/licences.mjs : lists every npm package this project uses with its licence (docs/dependencies.md),
 // and collects the licence texts of the packages that travel inside the app (web/third-party.txt).
 // Stops with an error when a licence is missing or is not on the list below.
 import fs from 'node:fs';
@@ -17,7 +17,7 @@ const electron = desktop.find(p => p.name === 'electron');
 
 fs.writeFileSync('docs/dependencies.md', `# Packages and their licences
 
-Made by \`node licences.mjs\` from the two lock files. Run it again after changing a package: it stops when a licence is missing or is one it does not know.
+Made by \`node tools/licences.mjs\` from the two lock files. Run it again after changing a package: it stops when a licence is missing or is one it does not know.
 Data has its own licences, see [data-sources.md](data-sources.md).
 
 ## Inside the app

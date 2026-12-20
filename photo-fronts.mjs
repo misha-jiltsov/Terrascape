@@ -1,5 +1,0 @@
-// Reads the fronts of every building of a place out of street photos, from finding the photos to fronts.json. Each step is a small process of its own, can be stopped at any time and goes on where it was.
-//   TERRASCAPE_PLACE=<folder of the place> node photo-fronts.mjs
-// The app starts this too (desktop/photos.js) and reads the lines PROGRESS <step> <done> <of>. TERRASCAPE_WORK: folder for photos and everything in between, TERRASCAPE_MODELS: folder for the models
-import { spawnSync } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const here = path.dirname(fileURLToPath(import.meta.url)); for (const step of ['photo-place', 'photo-skyline', 'read-fronts', 'merge-fronts']) { console.log(`PROGRESS ${step} 0 1`); const t = Date.now(), r = spawnSync(process.execPath, ['--max-old-space-size=1024', path.join(here, step + '.mjs')], { stdio: 'inherit', windowsHide: true, cwd: here }); console.log(`STEP ${step} ${((Date.now() - t) / 1000).toFixed(0)} s`); if (r.status) process.exit(r.status); }

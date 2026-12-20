@@ -1,5 +1,5 @@
 // Which country or state a spot lies in, for the sources that only one of them publishes. The borders come from Natural Earth (public domain) and are made by
-// fetch-coverage.mjs borders. Codes: NL, CH (with Liechtenstein), BE, LU, FR, DE, GB; German states as DE-NW, DE-BY ...; Belgian regions BE-VLG, BE-WAL, BE-BRU.
+// tools/fetch-coverage.mjs borders. Codes: NL, CH (with Liechtenstein), BE, LU, FR, DE, GB; German states as DE-NW, DE-BY ...; Belgian regions BE-VLG, BE-WAL, BE-BRU.
 import fs from 'node:fs';
 import { inside } from './region.mjs';
 

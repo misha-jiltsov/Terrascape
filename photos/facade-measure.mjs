@@ -2,7 +2,7 @@
 import { G, N, S, ground, HALF, C, foot, project } from './photo-pose.mjs';
 const PIX = .1; // metres per pixel of a flattened front
 
-export { roofAt } from './web/src/scene/styles.js'; import { roofAt } from './web/src/scene/styles.js';
+export { roofAt } from '../web/src/scene/styles.js'; import { roofAt } from '../web/src/scene/styles.js';
 // The side of a house that faces the street. Bay windows break it into short pieces, so neighbouring street walls that look roughly the same way count as one.
 export const frontOf = h => {
   const n = h.p.length, way = i => { const p = h.p[i % n], q = h.p[(i + 1) % n]; return Math.atan2(q[1] - p[1], q[0] - p[0]); }, off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); let best = null;

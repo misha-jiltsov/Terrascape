@@ -1,6 +1,6 @@
 # Packages and their licences
 
-Made by `node licences.mjs` from the two lock files. Run it again after changing a package: it stops when a licence is missing or is one it does not know.
+Made by `node tools/licences.mjs` from the two lock files. Run it again after changing a package: it stops when a licence is missing or is one it does not know.
 Data has its own licences, see [data-sources.md](data-sources.md).
 
 ## Inside the app

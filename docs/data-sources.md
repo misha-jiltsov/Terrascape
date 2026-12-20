@@ -20,7 +20,7 @@ Every provider below was checked on 15 December 2026, on its own pages and by fe
 
 The exact addresses are in [web/earth/sources.json](../web/earth/sources.json). The desktop app refuses to fetch from anywhere else.
 
-Names and borders come from **Natural Earth** ([public domain](https://www.naturalearthdata.com/about/terms-of-use/), credit not required but given). They are stored in the app, made by `fetch-labels.mjs`.
+Names and borders come from **Natural Earth** ([public domain](https://www.naturalearthdata.com/about/terms-of-use/), credit not required but given). They are stored in the app, made by `tools/fetch-labels.mjs`.
 
 Things worth knowing:
 
@@ -31,7 +31,7 @@ Things worth knowing:
 
 ## Where data exists (coverage)
 
-Checked on 16 December 2026 on the providers' own pages. None needs a key or an account. `fetch-coverage.mjs` downloads the providers' own lists and outlines (about 150 MB in all) and shrinks them to 5 MB of files in `web/coverage` (1.3 MB zipped), which ship with the app. **They are a snapshot with a date, not live data.** Three reasons: several providers do not let a web page read their lists directly, the lists of France and of the U.S. photos take over 100 requests each, and this way the layers also work without internet. Run the script again to refresh them.
+Checked on 16 December 2026 on the providers' own pages. None needs a key or an account. `tools/fetch-coverage.mjs` downloads the providers' own lists and outlines (about 150 MB in all) and shrinks them to 5 MB of files in `web/coverage` (1.3 MB zipped), which ship with the app. **They are a snapshot with a date, not live data.** Three reasons: several providers do not let a web page read their lists directly, the lists of France and of the U.S. photos take over 100 requests each, and this way the layers also work without internet. Run the script again to refresh them.
 
 | Layer | What the outlines are | Sharpness | Date | Licence | Index |
 |---|---|---|---|---|---|

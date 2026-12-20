@@ -1,7 +1,7 @@
 // Every wall of every building that a street photo could show, as straight fronts: a corner building has two or more, a long block is cut into sections, and a building
 // whose roof was cut into pieces still has whole fronts. Works on the outlines alone, so it is the same for a terraced house and a palace.
 //   fronts(houses, { only }) -> [{ id, h, k, w }]   h: what the measuring steps need to know of the building, k: number of the building in `foot`, w: { p, q, L }
-import { roofAt, topOf } from './web/src/scene/styles.js';
+import { roofAt, topOf } from '../web/src/scene/styles.js';
 
 const LONGEST = 20, SHORTEST = 2.6, away = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 export const building = h => h.of ?? h.id;

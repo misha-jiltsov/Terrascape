@@ -43,29 +43,8 @@
         "to": "update-config.json"
       },
       {
-        "from": "..",
-        "to": ".",
-        "filter": [
-          "photo-place.mjs",
-          "photo-paths.mjs",
-          "photo-round.mjs",
-          "photo-pose.mjs",
-          "photo-walls.mjs",
-          "facade-measure.mjs",
-          "street-photos.mjs",
-          "photo-cloud.mjs",
-          "photo-cache.mjs",
-          "photo-skyline.mjs",
-          "read-fronts.mjs",
-          "photo-labels.mjs",
-          "quiet.mjs",
-          "find-parts.mjs",
-          "find-parts-vl.mjs",
-          "get-reader.mjs",
-          "photo-estimate.mjs",
-          "merge-fronts.mjs",
-          "photo-fronts.mjs"
-        ]
+        "from": "../photos",
+        "to": "photos"
       },
       {
         "from": "../node_modules/@huggingface",

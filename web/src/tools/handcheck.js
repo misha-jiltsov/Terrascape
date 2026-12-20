@@ -26,7 +26,7 @@ export function results(spots, answers, ai, NN) {
 }
 
 export async function openHandCheck({ S, G, N, C, HALF, photo, path }) {
-  const file = await fetch(path + 'ai.bin'); if (!file.ok) throw new Error('ai.bin is missing. Run recognise.mjs to make it.');
+  const file = await fetch(path + 'ai.bin'); if (!file.ok) throw new Error('ai.bin is missing. Run example/recognise.mjs to make it.');
   const ai = new Uint8Array(await file.arrayBuffer()), NN = N * N;
   const store = window.desktop ? { load: () => desktop.loadHandCheck(), save: d => desktop.saveHandCheck(d) } : { load: async () => { try { return JSON.parse(localStorage.getItem('terrascape-hand-check')); } catch { return null; } }, save: async d => { localStorage.setItem('terrascape-hand-check', JSON.stringify(d)); return null; } };
   const old = await store.load(); let data = old?.version === 1 ? old : { version: 1, seed: 1 + Math.random() * 1e9 | 0, answers: [] }, spots = pickSpots(ai, NN, N, data.seed), at = 0, where = null;

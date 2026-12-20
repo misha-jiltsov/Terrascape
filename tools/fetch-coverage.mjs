@@ -1,5 +1,5 @@
 // Makes web/coverage/*.json: where each kind of data exists, taken from the providers' own indexes. Nothing is drawn by hand or guessed.
-// Run: node fetch-coverage.mjs [source ...]     The raw indexes (about 150 MB) are kept in data/coverage; delete them there to fetch them again.
+// Run: node tools/fetch-coverage.mjs [source ...]     The raw indexes (about 150 MB) are kept in data/coverage; delete them there to fetch them again.
 // Every output file is { made, from: [addresses], raw: bytes downloaded, classes: [{ facts }], shapes: [[class, ring, ring ...] ...] }.
 // A ring is a list of longitude, latitude differences in steps of 1/10000 degree (about 11 m), and holes are rings inside rings.
 import fs from 'node:fs';

@@ -1,6 +1,6 @@
 // Makes one plan per house front out of what the AI saw in several photos of it (read-fronts.mjs): where the windows, doors, garage doors, steps and bays are.
 // The photos are laid over each other first, because each can be half a metre off. A thing counts when two photos agree, or when one sees it clearly and the others could not see that spot.
-//   node merge-fronts.mjs            writes fronts.json next to the place
+//   node photos/merge-fronts.mjs            writes fronts.json next to the place
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { RawImage } from '@huggingface/transformers';

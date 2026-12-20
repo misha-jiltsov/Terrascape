@@ -1,0 +1,32 @@
+node_modules/
+desktop/dist/
+
+# downloaded and generated data (README.md says how to make it)
+/data/
+/places/
+/web/places/
+/web/*.bin
+/web/aerial.jpg
+/web/far.jpg
+/web/far.json
+/web/place.json
+/web/details.json
+/web/cars.json
+/web/skyline.json
+heights.json
+
+# secrets
+.env
+.env.*
+*.token
+*.pem
+*.key
+
+# logs, editors and local tools
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+CLAUDE.md

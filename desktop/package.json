@@ -1,0 +1,203 @@
+{
+  "name": "terrascape",
+  "productName": "Terrascape",
+  "version": "0.9.43",
+  "description": "Explore real locations rebuilt in 3D from open laser scans, aerial photos and maps.",
+  "author": "alex",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "app.terrascape.desktop",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "updates.js",
+      "performance.js",
+      "hardware.js",
+      "tiles.js",
+      "builder.js",
+      "errors.js",
+      "photos.js",
+      "versions.js",
+      {
+        "from": "../pipeline",
+        "to": "pipeline"
+      },
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web",
+        "to": "web"
+      },
+      {
+        "from": "update-config.json",
+        "to": "update-config.json"
+      },
+      {
+        "from": "..",
+        "to": ".",
+        "filter": [
+          "photo-place.mjs",
+          "photo-paths.mjs",
+          "photo-round.mjs",
+          "photo-pose.mjs",
+          "photo-walls.mjs",
+          "facade-measure.mjs",
+          "street-photos.mjs",
+          "photo-cloud.mjs",
+          "photo-cache.mjs",
+          "photo-skyline.mjs",
+          "read-fronts.mjs",
+          "photo-labels.mjs",
+          "quiet.mjs",
+          "find-parts.mjs",
+          "find-parts-vl.mjs",
+          "get-reader.mjs",
+          "photo-estimate.mjs",
+          "merge-fronts.mjs",
+          "photo-fronts.mjs"
+        ]
+      },
+      {
+        "from": "../node_modules/@huggingface",
+        "to": "node_modules/@huggingface",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/*.d.ts",
+          "!**/transformers.web*",
+          "!**/transformers.js",
+          "!**/transformers.min.js",
+          "!**/*.cjs",
+          "!**/ort-wasm*"
+        ]
+      },
+      {
+        "from": "../node_modules/onnxruntime-common",
+        "to": "node_modules/onnxruntime-common",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/*.d.ts",
+          "!**/transformers.web*",
+          "!**/transformers.js",
+          "!**/transformers.min.js",
+          "!**/*.md",
+          "!**/ort-wasm*"
+        ]
+      },
+      {
+        "from": "../node_modules/sharp",
+        "to": "node_modules/sharp",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/*.d.ts",
+          "!**/transformers.web*",
+          "!**/transformers.js",
+          "!**/transformers.min.js",
+          "!**/*.md",
+          "!**/ort-wasm*"
+        ]
+      },
+      {
+        "from": "../node_modules/@img",
+        "to": "node_modules/@img",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/*.d.ts",
+          "!**/transformers.web*",
+          "!**/transformers.js",
+          "!**/transformers.min.js",
+          "!**/*.md",
+          "!**/ort-wasm*"
+        ]
+      },
+      {
+        "from": "../node_modules/detect-libc",
+        "to": "node_modules/detect-libc",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/*.d.ts",
+          "!**/transformers.web*",
+          "!**/transformers.js",
+          "!**/transformers.min.js",
+          "!**/*.md",
+          "!**/ort-wasm*"
+        ]
+      },
+      {
+        "from": "../node_modules/semver",
+        "to": "node_modules/semver",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/*.d.ts",
+          "!**/transformers.web*",
+          "!**/transformers.js",
+          "!**/transformers.min.js",
+          "!**/*.md",
+          "!**/ort-wasm*"
+        ]
+      },
+      {
+        "from": "../node_modules/onnxruntime-node",
+        "to": "node_modules/onnxruntime-node",
+        "filter": [
+          "package.json",
+          "dist/**/*.js",
+          "lib/**/*",
+          "bin/napi-v6/win32/x64/**/*",
+          "LICENSE*"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Terrascape-Setup-${version}.${ext}"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://updates.invalid/"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "hyparquet": "^1.35.1",
+    "hyparquet-compressors": "^1.1.5",
+    "jpeg-js": "^0.4.4",
+    "laz-perf": "^0.0.7"
+  }
+}

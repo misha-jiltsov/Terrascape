@@ -1,0 +1,7 @@
+// Optional: real downtown buildings (over 75 m) so the horizon is right.
+import fs from 'node:fs';const LAT=37.7764,LON=-122.4334,k=Math.cos(LAT*Math.PI/180),loc=g=>[+((g.lon-LON)*111320*k).toFixed(1),+((g.lat-LAT)*110540).toFixed(1)];
+const q=`[out:json][timeout:60];way["building"]["height"~"^(7[5-9]|[89][0-9]|[1-3][0-9][0-9])"](37.774,-122.422,37.800,-122.388);out body geom;`;let m;
+for(let t=0;t<9&&!m;t++){const h=['https://overpass-api.de','https://overpass.kumi.systems'][t%2];try{const r=await fetch(h+'/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'place-prototype/0.1'},signal:AbortSignal.timeout(80000)});const s=await r.text();if(r.ok&&s.trim()[0]==='{')m=JSON.parse(s);else console.log(h,r.status,s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,110));}catch(e){console.log(h,e.message.slice(0,80));}if(!m)await new Promise(s=>setTimeout(s,15000));}
+if(!m){console.log('no skyline this time');process.exit(1);}
+const S=m.elements.filter(e=>e.geometry).map(e=>({n:e.tags.name,h:parseFloat(e.tags.height),s:e.tags['roof:shape'],p:e.geometry.slice(0,-1).map(loc)})).filter(b=>b.p.length>2);
+fs.writeFileSync('web/skyline.json',JSON.stringify(S));console.log(S.length,'tall buildings; tallest:',[...S].sort((a,b)=>b.h-a.h).slice(0,6).map(b=>`${b.n} ${b.h}m ${b.s||''}`).join(', '));

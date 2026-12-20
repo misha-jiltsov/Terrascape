@@ -1,0 +1,25 @@
+// Counts parts of fronts that go through each other, stand in an opening, or reach over the neighbour's wall (0.9.36). Builds every house the way the app does near the viewer and looks at the boxes themselves
+//   node tests/clipping.mjs [--web <folder>] [--max <share>] <place folder> ...   --max: fails when more than this share of all parts is at fault
+import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
+const args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); return i < 0 ? null : args.splice(i, 2)[1]; }, web = opt('--web'), max = opt('--max'), list = opt('--list'), W = web ? pathToFileURL(web.replace(/[\\/]?$/, '/')).href : new URL('../web/', import.meta.url).href;
+const { buildHouses } = await import(W + 'src/scene/houseShapes.js'), { Pieces } = await import(W + 'src/scene/pieces.js'), { buried } = await import(W + 'src/scene/crossing.js');
+const level = await import(W + 'src/data/level.js').catch(() => null), same = await import(W + 'src/data/oneRoof.js').catch(() => null); // since 0.9.36
+let rec = null; const put = Pieces.prototype.put; Pieces.prototype.put = function (f, u0, u1, v0, v1, w0, w1, c, made, s, id) { if (rec) { let l = rec.get(f); if (!l) rec.set(f, l = []); l.push({ P: this, u0, u1, v0, v1, w0, w1, c, id }); } return put.apply(this, arguments); };
+const hit = (a, b, m = .012, d = .004) => Math.min(a.u1, b.u1) - Math.max(a.u0, b.u0) > m && Math.min(a.v1, b.v1) - Math.max(a.v0, b.v0) > m && Math.min(a.w1, b.w1) - Math.max(a.w0, b.w0) > d;
+for (const pl of args) {
+  const D = JSON.parse(fs.readFileSync(pl + '/place.json')), about = JSON.parse(fs.readFileSync(pl + '/about.json')); await (await import('./laser.mjs')).laserRules(W, pl, D); level?.seatSteps?.(D.houses); same?.oneRoof(D.houses); level?.levelRoofs(D.houses); for (const h of D.houses) h.box ||= [Math.min(...h.p.map(p => p[0])), Math.min(...h.p.map(p => p[1])), Math.max(...h.p.map(p => p[0])), Math.max(...h.p.map(p => p[1]))];
+  const bar = b => [b.u1 - b.u0, b.v1 - b.v0, b.w1 - b.w0].filter(x => x < .075).length > 1; // a bar of a railing runs into the rail that holds it: a joint, not clipping
+  const n = { houses: 0, parts: 0, through: 0, opening: 0, neighbour: 0, flat: 0 }, worst = [], t0 = performance.now(); let build = 0;
+  for (const h of D.houses) { rec = new Map(); const walls = []; let G; const t = performance.now(); try { G = buildHouses({ houses: [h], around: D.houses }, () => h.g, () => 1e9, () => null, about); } catch (e) { process.exitCode = 1; console.log('failed', h.id, e.message); continue; } build += performance.now() - t; if (!h.drawn?.front) { rec = null; continue; } n.houses++; const before = { ...n };
+    const niches = [G.wall, G.K?.wall].find(b => b?.niches)?.niches;
+    for (const [f, l] of rec) { const boxes = l.filter(b => b.id === undefined && b.P !== niches && b.w1 > .012 && b.w1 - b.w0 > .003), holes = l.filter(b => b.w1 === 0 && b.w0 < -.02 && b.P.constructor === Pieces && b.isHole !== false && b.niche !== false && l.some(q => q.id !== undefined && Math.abs(q.u0 - b.u0) < .001 && Math.abs(q.v0 - b.v0) < .001 && Math.abs(q.u1 - b.u1) < .001)); n.parts += boxes.length;
+      const grid = new Map(), bad = new Set(), cell = (b, fn) => { for (let x = Math.floor(b.u0); x <= Math.floor(b.u1); x++) for (let y = Math.floor(b.v0); y <= Math.floor(b.v1); y++) fn(x * 9973 + y); };
+      for (const b of boxes) { cell(b, k => { for (const a of grid.get(k) || []) if (!bad.has(b) && !bar(a) && !bar(b) && hit(a, b)) bad.add(b); }); cell(b, k => (grid.get(k) || grid.set(k, []).get(k)).push(b)); if (bad.has(b)) n.through++;
+        // in front of an opening it does not belong to: it covers a corner of it, or crosses it from side to side at the wall
+        if (b.w0 < .02 && b.w1 < .4 && holes.some(o => hit({ ...o, w0: -1, w1: 1 }, b, .045) && !(b.u0 >= o.u0 - .06 && b.u1 <= o.u1 + .06 && b.w0 < -.02) && b.v1 - b.v0 > .02 && b.w0 > -.021)) n.opening++;
+        if ((b.u0 < -.015 || b.u1 > f.L + .015) && f.at(0, 0)[2] < (h.roof.z ?? h.roof.r) - .3) { const v = (Math.max(b.v0, 0) + b.v1) / 2, z = f.at(0, v)[2]; if ([b.u0 < -.015 && b.u0 + .004, b.u1 > f.L + .015 && b.u1 - .004].some(u => { if (u === false) return false; const p = f.at(u, 0, -.05); return buried(D.houses, h, p[0], p[1], z); })) n.neighbour++; } }
+      for (const b of boxes) if (Math.abs(b.w0) < .02) cell(b, k => { for (const a of grid.get(k) || []) if (a !== b && !a.seen && Math.abs(a.w1 - b.w1) < .0015 && hit(a, b)) { a.seen = true; n.flat++; } }); }
+    if (n.through > before.through) worst.push([n.through - before.through, h.id, h.drawn.front.style || h.drawn.front.order]); rec = null; }
+  const all = n.through + n.opening + n.neighbour; console.log(pl.split(/[\\/]/).pop(), JSON.stringify({ ...n, share: +(all / n.parts).toFixed(5), ms: Math.round(build) })); if (list) console.log('  ', worst.sort((a, b) => b[0] - a[0]).slice(0, +list).map(w => w.join(' ')).join('; ')); if (max !== null && all / n.parts > +max) process.exitCode = 1;
+}
+if (process.exitCode) console.log('FAILED');

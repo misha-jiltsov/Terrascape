@@ -1,0 +1,40 @@
+{
+  "evening": ["commons-131214887", "commons-131214895", "commons-131214903", "commons-131214911", "commons-25316692", "commons-25316694"],
+  "commons-6085605": [
+    { "house": 261408369, "address": "940 Grove Street", "corners": [8,445,158,435,158,585,8,590] },
+    { "house": 261412879, "address": "718 Steiner Street", "corners": [560,450,668,450,668,600,563,600] },
+    { "house": 261412887, "address": "722 Steiner Street", "corners": [325,450,455,450,455,590,325,590] },
+    { "house": 261412894, "address": "716 Steiner Street", "corners": [680,437,798,440,798,625,682,600] },
+    { "house": 261412895, "address": "712 Steiner Street", "corners": [945,425,1075,425,1078,620,945,620] },
+    { "house": 261412896, "address": "710 Steiner Street", "corners": [1100,410,1230,410,1232,610,1100,610] },
+    { "house": 261412899, "address": "720 Steiner Street", "corners": [470,455,556,455,560,600,478,600] },
+    { "house": 261412900, "address": "714 Steiner Street", "corners": [806,432,930,432,930,620,808,620] }
+  ],
+  "commons-57086198": [
+    { "house": 261408357, "address": "818 Steiner Street", "corners": [109,415,629,360,622,961,109,972] },
+    { "house": 261408376, "address": "812;814 Steiner Street", "corners": [644,360,1212,360,1223,1015,634,993] }
+  ],
+  "commons-57086216": [
+    { "house": 261408363, "address": "890;892;894 Steiner Street", "corners": [116,340,510,330,480,920,90,920] },
+    { "house": 261408372, "address": "848;850 Steiner Street", "corners": [650,260,1130,280,1140,710,640,710] }
+  ],
+  "commons-57086242": [
+    { "house": 261408360, "address": "896;898 Steiner Street", "corners": [190,330,644,350,650,890,170,890] },
+    { "house": 261408363, "address": "890;892;894 Steiner Street", "corners": [710,190,1140,190,1150,670,740,670] }
+  ],
+  "commons-57156027": [
+    { "house": 261302122, "address": "908 Steiner Street", "corners": [203,464,814,446,814,1428,203,1428] }
+  ],
+  "commons-57156030": [
+    { "house": 261302119, "address": "906 Steiner Street", "corners": [150,270,560,235,555,850,135,850] },
+    { "house": 261302120, "address": "904 Steiner Street", "corners": [627,205,1150,170,1175,830,620,830] }
+  ],
+  "commons-60127686": [
+    { "house": 261412879, "address": "718 Steiner Street", "corners": [392,560,524,560,524,740,392,740] },
+    { "house": 261412894, "address": "716 Steiner Street", "corners": [540,545,683,548,683,725,542,730] },
+    { "house": 261412895, "address": "712 Steiner Street", "corners": [865,525,1018,530,1015,735,868,740] },
+    { "house": 261412896, "address": "710 Steiner Street", "corners": [1038,515,1202,515,1200,735,1040,735] },
+    { "house": 261412899, "address": "720 Steiner Street", "corners": [264,572,388,572,388,740,262,740] },
+    { "house": 261412900, "address": "714 Steiner Street", "corners": [700,540,843,535,845,715,700,725] }
+  ]
+}

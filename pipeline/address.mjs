@@ -1,0 +1,3 @@
+// The address of one map tile of a source in web/earth/sources.json. Servers count tiles in different ways: {z} {x} {y}, {-y} from the south, or {bbox} in web map metres.
+// src/earth/tiles.js has the same few lines, because the page and the pipeline are packed apart.
+export function address(url, z, x, y, date = '') { const E = 20037508.342789244, s = 2 * E / 2 ** z; return url.replace('{z}', z).replace('{x}', x).replace('{-y}', 2 ** z - 1 - y).replace('{y}', y).replace('{date}', date).replace('{bbox}', [x * s - E, E - (y + 1) * s, (x + 1) * s - E, E - y * s].map(v => v.toFixed(3)).join()); }

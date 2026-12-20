@@ -1,0 +1,6 @@
+// The roof rules that need the laser, in the order place.js runs them, for tests that open a place without the app. W: address of the web folder that is tested; rules it does not have yet are left out
+import fs from 'node:fs';
+export async function laserRules(W, dir, D) {
+  if (!process.env.LASER || !fs.existsSync(dir + '/surface.bin')) return null; const b = fs.readFileSync(dir + '/surface.bin'), S = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), N = D.n, c = v => Math.max(0, Math.min(N - 1, (v + D.half) / D.cell | 0)), laser = (x, y) => S[c(y) * N + c(x)], out = {}, file = (process.env.DETAILS ? dir.replace(/places\//, process.env.DETAILS + '/') : dir) + '/details.json', details = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : null, { waysThrough } = await import(W + 'src/data/stepRoofs.js').catch(() => ({}));
+  for (const [file, name, ...a] of [['laserRoofs', 'tidyRoofs', laser], ['wholeRoofs', 'wholeRoofs', laser], ['stepRoofs', 'stepRoofs', laser, waysThrough?.(details)], ['wholeRoofs', 'thinStrips'], ['wholeRoofs', 'seatTowers', laser], ['laserRoofs', 'laserBands', laser], ['mansards', 'evenMansards', laser]]) { const f = (await import(`${W}src/data/${file}.js`).catch(() => ({})))[name]; if (f) out[name] = f(D.houses, ...a); } return out;
+}

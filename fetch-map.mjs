@@ -1,0 +1,7 @@
+import fs from 'node:fs';const LAT=37.7764,LON=-122.4334,HALF=210,k=Math.cos(LAT*Math.PI/180);
+fs.writeFileSync('data/meta.json',JSON.stringify({LAT,LON,HALF,k}));
+const dl=HALF/110540,dn=HALF/(111320*k),bb=[LAT-dl,LON-dn,LAT+dl,LON+dn].map(x=>x.toFixed(6)).join(',');
+const q=`[out:json][timeout:60];(way["building"](${bb});way["building:part"](${bb});way["highway"](${bb});way["leisure"](${bb});node["natural"="tree"](${bb}););out body geom;`;let m;
+for(let t=0;t<6&&!m;t++){const h=['https://overpass-api.de','https://overpass.kumi.systems'][t%2];try{const r=await fetch(h+'/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'place-prototype/0.1'},signal:AbortSignal.timeout(70000)});const s=await r.text();if(r.ok)m=JSON.parse(s);else console.log(h,r.status,s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,140));}catch(e){console.log(h,e.name,e.message.slice(0,90));}if(!m)await new Promise(s=>setTimeout(s,8000));}
+if(!m)process.exit(1);fs.writeFileSync('data/osm.json',JSON.stringify(m));const c={},tg={};for(const e of m.elements){const t=e.tags||{},n=t['building:part']?'part':t.building?'building':t.highway?'street/path':t.leisure?'leisure':t.natural?'tree':'other';c[n]=(c[n]||0)+1;if(t.building)for(const x of Object.keys(t))tg[x]=(tg[x]||0)+1;}
+console.log('map',c);console.log('building facts known:',Object.entries(tg).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x.join(':')).join(' '));

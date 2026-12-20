@@ -1,0 +1,17 @@
+{
+  "about": "Counts up whenever building the same place again would give a better result. The app shows which places were built with an older number. Places from before this file count as 1.",
+  "version": 12,
+  "changes": {
+    "2": "3D streets, pavements and courts for places with laser detail, and laser detail in England",
+    "3": "Flat ground under towns, 3D streets and real tree positions in places without laser detail, and sharp photos in 18 countries and cities",
+    "4": "Laser detail for places up to 5 km wide, read in sections",
+    "5": "Towers in their real shape from mapped parts, real buildings all around instead of blocks, London houses with bays and balconies, and shop windows only where the map has a shop",
+    "6": "Rivers as water with their banks and bridges, and street trees from the lists that London, San Francisco and Paris keep",
+    "7": "Buildings that the laser scan shows and the map does not have",
+    "8": "Buildings right up to the edge of the square. Before, those between the outline you drew and the edge were missing",
+    "9": "In Japan, surveyed buildings and streets from the official 3D city model, with rows of windows read from its air photos. Roofs cut along what the laser sees. No old European fronts where nothing is known",
+    "10": "Real roof shapes from the roof models of the Netherlands (3DBAG) and Switzerland (swissBUILDINGS3D) where they agree with the laser; chimneys, dormers and skylights where the laser or the aerial photo shows them; outlines cut where the laser sees an alley; sunken areas before basements",
+    "11": "Laser detail in Switzerland, North Rhine-Westphalia, France and Flanders, with the roof model of North Rhine-Westphalia; mansards and domes fitted from the laser where no plain roof fits; parts of the map that float above the laser left out",
+    "12": "Towers and spires of churches and other buildings in wide places with laser detail"
+  }
+}

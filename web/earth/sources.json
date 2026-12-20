@@ -1,0 +1,339 @@
+{
+ "about": "Every map service the Earth view may use. The page and the desktop app both read this file; the desktop app refuses any other address. Details and policies: docs/data-sources.md",
+ "imagery": {
+  "satellite": {
+   "name": "Satellite, whole world",
+   "short": "10 m, 2016",
+   "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg",
+   "max": 14,
+   "perSecond": 25,
+   "credit": [["EOxCloudless", "https://cloudless.eox.at"], [" by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], [", served by ", ""], ["EOX::Maps", "https://maps.eox.at"]],
+   "facts": {"Made by": "EOX IT Services, from the European Sentinel-2 satellites", "Licence": "Creative Commons Attribution 4.0. Later years are for non-commercial use only, so they are not used.", "Resolution": "About 10 m on the ground", "Taken": "2016, the clearest pixels of the year combined", "Covers": "All land. Open sea is filled in with a plain colour.", "Service": "Free public server without a key. It slows down heavy users."},
+   "page": "https://maps.eox.at"
+  },
+  "aerial": {
+   "name": "Aerial photos, United States",
+   "short": "about 1 m",
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",
+   "max": 16,
+   "fallback": "satellite",
+   "holes": true,
+   "credit": [["USGS The National Map: Orthoimagery, USDA", "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"]],
+   "facts": {"Made by": "U.S. Geological Survey and U.S. Department of Agriculture (NAIP)", "Licence": "Public domain. The USGS asks for credit.", "Resolution": "Photos of 1 m or finer, served at up to 2.4 m per pixel at the equator, 1.9 m in San Francisco", "Taken": "Mostly 2017 to 2021. Service refreshed June 2024.", "Covers": "United States and its territories. Elsewhere the satellite layer shows through.", "Service": "Free public server without a key"},
+   "page": "https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map",
+   "boxes": [[-125, 24.4, -66.8, 49.5], [-160.5, 18.8, -154.7, 22.4], [-67.4, 17.8, -64.5, 18.6]]
+  },
+  "helsinki": {
+   "name": "Aerial photos, Helsinki",
+   "short": "5 cm, 2024",
+   "url": "https://kartta.hel.fi/ws/geoserver/avoindata/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=avoindata:Ortoilmakuva_2024_5cm&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 20,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[24.78, 59.92, 25.26, 60.3]],
+   "credit": [["© City of Helsinki, City Survey Services", "https://hri.fi/data/en_GB/dataset/helsingin-ortoilmakuvat"], [", ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]],
+   "facts": {"Made by": "City of Helsinki", "Licence": "CC BY 4.0", "Resolution": "5 cm, 2024", "Covers": "The city of Helsinki", "Service": "Free public server without a key"},
+   "page": "https://hri.fi/data/en_GB/dataset/helsingin-ortoilmakuvat"
+  },
+  "toronto": {
+   "name": "Aerial photos, Toronto",
+   "short": "8 cm",
+   "url": "https://gis.toronto.ca/arcgis/rest/services/basemap/cot_ortho/MapServer/tile/{z}/{y}/{x}",
+   "max": 20,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[-79.64, 43.58, -79.12, 43.86]],
+   "credit": [["Contains information licensed under the Open Government Licence – Toronto", "https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/"]],
+   "facts": {"Made by": "City of Toronto", "Licence": "Open Government Licence, Toronto", "Resolution": "8 cm", "Covers": "The city of Toronto", "Service": "Free public server without a key"},
+   "page": "https://open.toronto.ca/"
+  },
+  "berlin": {
+   "name": "Aerial photos, Berlin",
+   "short": "20 cm, 2024",
+   "url": "https://gdi.berlin.de/services/wms/truedop_2024?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=truedop_2024&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 19,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[13.05, 52.33, 13.77, 52.69]],
+   "credit": [["Geoportal Berlin, truedop 2024", "https://gdi.berlin.de/"], [", ", ""], ["dl-de/zero-2-0", "https://www.govdata.de/dl-de/zero-2-0"]],
+   "facts": {"Made by": "State of Berlin", "Licence": "Data licence Germany, zero 2.0", "Resolution": "20 cm, 2024", "Covers": "Berlin", "Service": "Free public server without a key"},
+   "page": "https://gdi.berlin.de/"
+  },
+  "luxembourg": {
+   "name": "Aerial photos, Luxembourg",
+   "short": "10 cm",
+   "url": "https://wms.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg",
+   "max": 20,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[5.73, 49.44, 6.54, 50.19]],
+   "credit": [["Administration du cadastre et de la topographie, Luxembourg", "https://data.public.lu/en/datasets/bd-l-ortho-webservices-wms-et-wmts/"], [", CC0", ""]],
+   "facts": {"Made by": "Land survey of Luxembourg", "Licence": "CC0", "Resolution": "10 cm", "Covers": "Luxembourg", "Service": "Free public server without a key"},
+   "page": "https://data.public.lu/en/datasets/bd-l-ortho-webservices-wms-et-wmts/"
+  },
+  "dutch": {
+   "name": "Aerial photos, Netherlands",
+   "short": "8 cm",
+   "url": "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg",
+   "max": 20,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[3.3, 50.7, 7.25, 53.6]],
+   "credit": [["Beeldmateriaal.nl", "https://www.beeldmateriaal.nl/"], [", ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], [", served by PDOK", ""]],
+   "facts": {"Made by": "Beeldmateriaal Nederland, partners of the Dutch government", "Licence": "CC BY 4.0", "Resolution": "8 cm", "Covers": "The Netherlands", "Service": "Free public server without a key"},
+   "page": "https://www.pdok.nl/"
+  },
+  "swiss": {
+   "name": "Aerial photos, Switzerland",
+   "short": "10 cm, 25 cm in high mountains",
+   "url": "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg",
+   "max": 20,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[5.95, 45.82, 10.5, 47.81]],
+   "credit": [["© swisstopo", "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices"]],
+   "facts": {"Made by": "Federal Office of Topography swisstopo", "Licence": "Free to use with credit, also commercially", "Resolution": "10 cm, 25 cm in high mountains", "Covers": "Switzerland and Liechtenstein", "Service": "Free public server without a key"},
+   "page": "https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10"
+  },
+  "nrw": {
+   "name": "Aerial photos, North Rhine-Westphalia",
+   "short": "10 cm",
+   "url": "https://www.wms.nrw.de/geobasis/wms_nw_dop?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=nw_dop_rgb&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 20,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[5.86, 50.32, 9.47, 52.54]],
+   "credit": [["Geobasis NRW", "https://www.bezreg-koeln.nrw.de/"], [", ", ""], ["dl-de/zero-2-0", "https://www.govdata.de/dl-de/zero-2-0"]],
+   "facts": {"Made by": "State of North Rhine-Westphalia", "Licence": "Data licence Germany, zero 2.0", "Resolution": "10 cm", "Covers": "North Rhine-Westphalia", "Service": "Free public server without a key"},
+   "page": "https://www.opengeodata.nrw.de/"
+  },
+  "brandenburg": {
+   "name": "Aerial photos, Brandenburg",
+   "short": "20 cm",
+   "url": "https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=bebb_dop20c&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 19,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[11.26, 51.35, 14.77, 53.56]],
+   "credit": [["© GeoBasis-DE/LGB", "https://geobasis-bb.de/"], [", ", ""], ["dl-de/by-2-0", "https://www.govdata.de/dl-de/by-2-0"]],
+   "facts": {"Made by": "State of Brandenburg", "Licence": "Data licence Germany, attribution 2.0", "Resolution": "20 cm", "Covers": "Brandenburg", "Service": "Free public server without a key"},
+   "page": "https://geobasis-bb.de/"
+  },
+  "lowersaxony": {
+   "name": "Aerial photos, Lower Saxony",
+   "short": "20 cm",
+   "url": "https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ni_dop20&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 19,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[6.6, 51.29, 11.6, 53.9]],
+   "credit": [["LGLN", "https://opengeodata.lgln.niedersachsen.de/"], [", ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]],
+   "facts": {"Made by": "State of Lower Saxony", "Licence": "CC BY 4.0", "Resolution": "20 cm", "Covers": "Lower Saxony", "Service": "Free public server without a key"},
+   "page": "https://opengeodata.lgln.niedersachsen.de/"
+  },
+  "wuerttemberg": {
+   "name": "Aerial photos, Baden-Württemberg",
+   "short": "20 cm",
+   "url": "https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=IMAGES_DOP_20_RGB&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 19,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[7.51, 47.53, 10.5, 49.8]],
+   "credit": [["LGL-BW, Datenlizenz Deutschland - Namensnennung - Version 2.0, www.lgl-bw.de", "https://www.lgl-bw.de/"]],
+   "facts": {"Made by": "State of Baden-Württemberg", "Licence": "Data licence Germany, attribution 2.0", "Resolution": "20 cm", "Covers": "Baden-Württemberg", "Service": "Free public server without a key"},
+   "page": "https://www.lgl-bw.de/"
+  },
+  "bavaria": {
+   "name": "Aerial photos, Bavaria",
+   "short": "20 cm",
+   "url": "https://geoservices.bayern.de/od/wms/dop/v1/dop20?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=by_dop20c&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 19,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[8.97, 47.27, 13.85, 50.57]],
+   "credit": [["Bayerische Vermessungsverwaltung, www.geodaten.bayern.de", "https://geodaten.bayern.de/opengeodata/"], [", ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]],
+   "facts": {"Made by": "State of Bavaria", "Licence": "CC BY 4.0", "Resolution": "20 cm", "Covers": "Bavaria", "Service": "Free public server without a key"},
+   "page": "https://geodaten.bayern.de/opengeodata/"
+  },
+  "austria": {
+   "name": "Aerial photos, Austria",
+   "short": "about 30 cm",
+   "url": "https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg",
+   "max": 19,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[9.5, 46.35, 17.2, 49.05]],
+   "credit": [["Datenquelle: basemap.at", "https://basemap.at/"], [", ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]],
+   "facts": {"Made by": "basemap.at, the Austrian states", "Licence": "CC BY 4.0", "Resolution": "about 30 cm", "Covers": "Austria", "Service": "Free public server without a key"},
+   "page": "https://basemap.at/"
+  },
+  "czech": {
+   "name": "Aerial photos, Czechia",
+   "short": "12.5 cm",
+   "url": "https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=0&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 20,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[12.09, 48.55, 18.87, 51.06]],
+   "credit": [["© ČÚZK", "https://geoportal.cuzk.gov.cz/"], [", ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]],
+   "facts": {"Made by": "Czech Office for Surveying, Mapping and Cadastre", "Licence": "CC BY 4.0", "Resolution": "12.5 cm", "Covers": "Czechia", "Service": "Free public server without a key"},
+   "page": "https://geoportal.cuzk.gov.cz/"
+  },
+  "slovakia": {
+   "name": "Aerial photos, Slovakia",
+   "short": "sharpness not stated",
+   "url": "https://zbgisws.skgeodesy.sk/zbgis_ortofoto_wms/service.svc/get?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=1&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 19,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[16.83, 47.73, 22.57, 49.62]],
+   "credit": [["ÚGKK SR", "https://www.geoportal.sk/"], [", ", ""], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]],
+   "facts": {"Made by": "Geodesy, Cartography and Cadastre Authority of Slovakia", "Licence": "CC BY 4.0", "Resolution": "sharpness not stated", "Covers": "Slovakia", "Service": "Free public server without a key"},
+   "page": "https://www.geoportal.sk/"
+  },
+  "estonia": {
+   "name": "Aerial photos, Estonia",
+   "short": "10 to 40 cm",
+   "url": "https://tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/{z}/{x}/{-y}.jpg",
+   "max": 18,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[21.7, 57.5, 28.2, 59.75]],
+   "credit": [["Orthophoto, Republic of Estonia Land and Spatial Development Board", "https://geoportaal.maaruum.ee/opendata-licence"]],
+   "facts": {"Made by": "Land and Spatial Development Board of Estonia", "Licence": "Open data licence of the board, with credit", "Resolution": "10 to 40 cm", "Covers": "Estonia", "Service": "Free public server without a key"},
+   "page": "https://geoportaal.maaruum.ee/"
+  },
+  "poland": {
+   "name": "Aerial photos, Poland",
+   "short": "25 cm, cities 10 cm or finer",
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg",
+   "max": 20,
+   "perSecond": 8,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[14.1, 49.0, 24.15, 54.85]],
+   "credit": [["GUGiK, geoportal.gov.pl", "https://www.geoportal.gov.pl/en/data/orthophotomap-orto/"]],
+   "facts": {"Made by": "Head Office of Geodesy and Cartography of Poland", "Licence": "Free for any purpose", "Resolution": "25 cm, cities 10 cm or finer", "Covers": "Poland", "Service": "Free public server without a key"},
+   "page": "https://www.geoportal.gov.pl/en/data/orthophotomap-orto/"
+  },
+  "spain": {
+   "name": "Aerial photos, Spain",
+   "short": "15 to 25 cm",
+   "url": "https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",
+   "max": 19,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[-9.35, 35.9, 3.35, 43.8], [-18.2, 27.6, -13.3, 29.5]],
+   "credit": [["CC BY 4.0 scne.es", "https://www.scne.es/"]],
+   "facts": {"Made by": "National Geographic Institute of Spain (PNOA)", "Licence": "CC BY 4.0", "Resolution": "15 to 25 cm", "Covers": "Spain with the Canary and Balearic Islands", "Service": "Free public server without a key"},
+   "page": "https://pnoa.ign.es/"
+  },
+  "france": {
+   "name": "Aerial photos, France",
+   "short": "20 cm",
+   "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",
+   "max": 19,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[-5.2, 41.3, 9.6, 51.1]],
+   "credit": [["IGN, BD ORTHO", "https://cartes.gouv.fr/"], [", ", ""], ["Licence Ouverte 2.0", "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"]],
+   "facts": {"Made by": "National Geographic Institute of France (IGN)", "Licence": "Licence Ouverte 2.0 (Etalab)", "Resolution": "20 cm", "Covers": "France", "Service": "Free public server without a key"},
+   "page": "https://cartes.gouv.fr/"
+  },
+  "japan": {
+   "name": "Aerial photos, Japan",
+   "short": "about 50 cm",
+   "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
+   "max": 18,
+   "perSecond": 20,
+   "fallback": "satellite",
+   "holes": true,
+   "boxes": [[122.9, 24.0, 145.9, 45.6]],
+   "credit": [["地理院タイル (Geospatial Information Authority of Japan)", "https://maps.gsi.go.jp/development/ichiran.html"]],
+   "facts": {"Made by": "Geospatial Information Authority of Japan", "Licence": "Free to use with credit (PDL 1.0)", "Resolution": "about 50 cm", "Covers": "Japan", "Service": "Free public server without a key"},
+   "page": "https://maps.gsi.go.jp/development/ichiran.html"
+  },
+  "bluemarble": {
+   "name": "Blue Marble",
+   "short": "500 m, 2004",
+   "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg",
+   "max": 8,
+   "credit": [["NASA GIBS / ESDIS", "https://earthdata.nasa.gov/gibs"], [", Blue Marble: NASA Earth Observatory", ""]],
+   "facts": {"Made by": "NASA Earth Observatory", "Licence": "Free to use. NASA asks for credit.", "Resolution": "About 500 m", "Taken": "2004, with shaded mountains and sea floor drawn in", "Covers": "Whole world", "Service": "NASA GIBS, free and without a key"},
+   "page": "https://nasa-gibs.github.io/gibs-api-docs/"
+  },
+  "daily": {
+   "name": "The Earth two days ago",
+   "short": "375 m, with clouds",
+   "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg",
+   "max": 9,
+   "daysAgo": 2,
+   "credit": [["NASA GIBS / ESDIS", "https://earthdata.nasa.gov/gibs"], [", VIIRS on NOAA-20", ""]],
+   "facts": {"Made by": "NASA, from the VIIRS camera on the NOAA-20 satellite", "Licence": "Free to use. NASA asks for credit.", "Resolution": "About 375 m", "Covers": "Whole world, except where it is polar night. Clouds are real.", "Service": "NASA GIBS, free and without a key"},
+   "page": "https://nasa-gibs.github.io/gibs-api-docs/"
+  },
+  "night": {
+   "name": "Night lights",
+   "short": "500 m, 2016",
+   "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png",
+   "max": 8,
+   "credit": [["NASA GIBS / ESDIS", "https://earthdata.nasa.gov/gibs"], [", Black Marble: NASA Earth Observatory", ""]],
+   "facts": {"Made by": "NASA Earth Observatory, from the VIIRS night camera", "Licence": "Free to use. NASA asks for credit.", "Resolution": "About 500 m", "Taken": "2016", "Covers": "Whole world", "Service": "NASA GIBS, free and without a key"},
+   "page": "https://nasa-gibs.github.io/gibs-api-docs/"
+  }
+ },
+ "elevation": {
+  "terrain": {
+   "name": "Terrain Tiles",
+   "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+   "max": 15,
+   "credit": [
+    [
+     "Terrain Tiles",
+     "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+    ],
+    [
+     ": USGS 3DEP, SRTM, GMTED2010, NOAA ETOPO1, EU-DEM and national surveys",
+     ""
+    ]
+   ],
+   "facts": {
+    "Made by": "Mapzen, a Linux Foundation project, from about a dozen public height surveys",
+    "Licence": "Open data. Each survey must be credited; the link lists them all.",
+    "Resolution": "3 to 10 m in the United States, about 30 m for most land, 2 km for the sea floor",
+    "Covers": "Whole world, bare ground without buildings or trees",
+    "Service": "Amazon open data bucket, free and without an account"
+   },
+   "page": "https://registry.opendata.aws/terrain-tiles/"
+  }
+ },
+ "search": {
+  "name": "Nominatim",
+  "url": "https://nominatim.openstreetmap.org/search",
+  "enabled": true,
+  "credit": [
+   [
+    "© OpenStreetMap contributors",
+    "https://www.openstreetmap.org/copyright"
+   ]
+  ],
+  "page": "https://operations.osmfoundation.org/policies/nominatim/"
+ }
+}

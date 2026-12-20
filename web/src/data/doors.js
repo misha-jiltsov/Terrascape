@@ -1,0 +1,31 @@
+// Where the front doors of a building are (0.9.39). The garden path, the gate and the front itself (scene/facade.js) all ask here, so that they cannot disagree: a path runs square from the door to a gate in the front wall.
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), HOUSE = /^(house|terrace|terraced|semidetached_house|semi|detached|residential|bungalow|yes|)$/, BUSY = /^(retail|commercial|supermarket|shop|kiosk|garages?|carport|shed|roof|service|hut|greenhouse|church|religious|chapel|cathedral|mosque|temple|synagogue|industrial|warehouse|stadium|train_station)$/;
+const UNIT = 5.8, STRETCH = 21, chance = h => { const v = Math.sin(h.p[0][0] * 12.9898 * 17 + h.p[0][1] * 78.233) * 43758.5453; return v - Math.floor(v); };
+// The wall with the front door: the longest one on a street, with those that run on straight in its line. Answers { p, q, L, u, out } with out pointing away from the house
+export function mainWall(h) {
+  const n = h.p.length; if (!h.walls) return null; let best = -1, l = 0; const len = i => Math.hypot(h.p[(i + 1) % n][0] - h.p[i][0], h.p[(i + 1) % n][1] - h.p[i][1]); for (const pass of [2, 1]) if (best < 0) for (let i = 0; i < n; i++) if (h.walls[i] >= pass && len(i) >= 2.6 && len(i) > l) { l = len(i); best = i; } if (best < 0) return null;
+  const on = (a, b, c) => { const x = b[0] - a[0], y = b[1] - a[1], m = Math.hypot(x, y); return Math.abs((c[0] - a[0]) * y - (c[1] - a[1]) * x) / m < .06; }; let i = best, j = best; const p = h.p[best], q = h.p[(best + 1) % n]; for (let k = 1; k < n - 1; k++) { const a = (best - k + n) % n; if (h.walls[a] !== h.walls[best] || !on(p, q, h.p[a])) break; i = a; } for (let k = 1; k < n - 1; k++) { const a = (best + k) % n; if (a === i || h.walls[a] !== h.walls[best] || !on(p, q, h.p[(a + 1) % n])) break; j = a; }
+  const a = h.p[i], b = h.p[(j + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let turn = 0; h.p.forEach((c, k) => { const d = h.p[(k + 1) % n]; turn += c[0] * d[1] - d[0] * c[1]; }); const s = turn > 0 ? 1 : -1; return { p: a, q: b, L, u, out: [u[1] * s, -u[0] * s] };
+}
+// Answers { wall, n: how many homes side by side, flip, at: [spots on the wall] } or null where the front is a shop, a hall or unknown
+export function doorsOf(h) {
+  if (h.low || h.wing || h.open || h.tower || h.shops?.length || BUSY.test(h.use || '')) return null; const w = mainWall(h); if (!w || w.L < 2.6) return null; const L = w.L, home = HOUSE.test(h.use || '') && (h.floors || 2) < 6 && L < 60, flip = chance(h) < .5, us = []; let n = 1;
+  if (home) { n = L > UNIT * 1.6 ? Math.round(L / UNIT) : 1; const s = L / n; for (let i = 0; i < n; i++) { const d = clamp(s * .34, 1.45, 2), side = (i % 2 === 1) !== flip; us.push(s < 3 || s >= 8.4 ? (i + .5) * s : i * s + (side ? s - d / 2 : d / 2)); } }
+  else { n = Math.max(1, Math.round(L / STRETCH)); for (let i = 0; i < n; i++) us.push((i + .5) * L / n); }
+  return { wall: w, n: home ? n : 0, flip, at: us.map(v => [w.p[0] + w.u[0] * v, w.p[1] + w.u[1] * v]) };
+}
+// Puts the doors of a front where doorsOf says. cols: from divide() in scene/design.js. spots: metres along this wall. A column that had the door becomes an ordinary one; the one with the spot in it gets the door on its ground floor
+export function moveDoors(cols, spots) {
+  if (!spots.length) return; for (const c of cols) { if (c.role === 'door') c.role = 'win'; delete c.door; delete c.at; } for (const s of spots) { let best = null, m = 1e9; for (const c of cols) { const d = Math.max(0, Math.abs(c.u - s) - c.b / 2); if (d < m - 1e-6 || Math.abs(d - m) < 1e-6 && Math.abs(c.u - s) < Math.abs(best.u - s)) { m = d; best = c; } } if (!best || m > 1) continue; best.door = true; const room = Math.max(0, best.b / 2 - .62); best.at = best.u + clamp(s - best.u, -room, room); }
+}
+// Fences, walls, hedges and railings have a level top: on a slope they go down in steps (0.9.39). ground: the height people walk on, extra: how much higher it is drawn
+export function levelTops(fences, ground, extra = 0) {
+  const out = [], tops = new Map(), key = (x, y) => Math.round(x) * 100003 + Math.round(y); let steps = 0;
+  for (const f of fences) { if (f.z !== undefined || f.hold || f.rider || f.kind === 7) continue; const l = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (l < .02) { out.push(f); continue; } const n = Math.max(1, Math.ceil(l / .5)), at = k => [f.a[0] + (f.b[0] - f.a[0]) * k / n, f.a[1] + (f.b[1] - f.a[1]) * k / n], z = Array.from({ length: n + 1 }, (_, k) => ground(...at(k)) + (f.up || 0) + extra), least = f.post || f.leaf ? 1e9 : 1.4, most = f.kind === 5 ? .22 : .16; let from = 0;
+    while (from < n) { let to = from + 1, lo = Math.min(z[from], z[to]), hi = Math.max(z[from], z[to]); while (to < n && ((to - from) * l / n < least || Math.max(hi, z[to + 1]) - Math.min(lo, z[to + 1]) <= most || (n - to) * l / n < least * .6)) { to++; lo = Math.min(lo, z[to]); hi = Math.max(hi, z[to]); }
+      const p = { ...f, a: from ? at(from) : f.a, b: to < n ? at(to) : f.b, z: lo, h: f.h + Math.min(1.2, hi - lo) }; out.push(p); if (from) steps++; if (f.kind === 4) for (let k = from; k <= to; k++) { const q = key(...at(k)), was = tops.get(q); if (was === undefined || p.z + p.h > was) tops.set(q, p.z + p.h); } from = to; } }
+  // a railing on a wall stands on the top of that wall
+  const topAt = (x, y) => { let best = null, m = 1.3; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const X = Math.round(x) + i, Y = Math.round(y) + j, t = tops.get(X * 100003 + Y), d = Math.hypot(X - x, Y - y); if (t !== undefined && d < m) { m = d; best = t; } } return best; };
+  for (const f of fences) { if (f.z !== undefined || f.hold || f.kind === 7) { out.push(f); continue; } if (!f.rider) continue; const l = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), n = Math.max(1, Math.ceil(l)), at = k => [f.a[0] + (f.b[0] - f.a[0]) * k / n, f.a[1] + (f.b[1] - f.a[1]) * k / n]; let from = 0, now = null; for (let k = 0; k < n; k++) { const [x, y] = at(k + .5), t = topAt(x, y) ?? ground(x, y) + (f.up || 0) + extra; if (now !== null && Math.abs(t - now) > .03) { out.push({ ...f, a: at(from), b: at(k), z: now }); from = k; now = t; } else now ??= t; } out.push({ ...f, a: at(from), b: f.b, z: now }); }
+  return { fences: out, steps };
+}
